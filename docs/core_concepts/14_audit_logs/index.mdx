@@ -42,7 +42,8 @@ Through the [API](https://app.windmill.dev/openapi.html#/operations/listAuditLog
 On an [Enterprise](/pricing) license, an entry written by a request also records the client's IP address and user agent, shown in the entry's details.
 Entries with no request behind them, for example those written by workers or schedules, record neither.
 
-Behind a self-hosted reverse proxy, entries record the proxy's address until it is listed in `TRUSTED_PROXIES`: see [Client IP behind a reverse proxy](../../advanced/1_self_host/index.mdx#client-ip-behind-a-reverse-proxy).
+Behind the reverse proxy of the provided Docker compose setup or Helm chart, entries record the client's address with no configuration; other setups are covered in [Client IP behind a reverse proxy](../../advanced/1_self_host/index.mdx#client-ip-behind-a-reverse-proxy).
+When the connection came from another address than the client IP, the entry also records it ("Forwarded by"), and a forwarding header is recorded as received, believed or not, so an address a host claimed for itself can be told apart.
 
 ## Streaming a slow page in batches
 
@@ -121,8 +122,10 @@ Each record carries these attributes, all strings:
 | `span` | The prefix of the [token](../59_user_tokens/index.mdx) that authenticated the request, when there is one |
 | `client_ip` | The [client IP address](#client-ip-and-user-agent) of the request, when there is one |
 | `user_agent` | The user agent of the request, when there is one |
+| `peer_ip` | The address the connection came from, when it is not `client_ip` (the proxy that forwarded the request) |
+| `forwarded_for` | The forwarding header as the request carried it, when there is one |
 
-On a Pro license, `operation`, `resource` and `parameters` are redacted as in the audit logs page and `client_ip` and `user_agent` are left out, and the Community Edition emits no audit events.
+On a Pro license, `operation`, `resource` and `parameters` are redacted as in the audit logs page and `client_ip`, `user_agent`, `peer_ip` and `forwarded_for` are left out, and the Community Edition emits no audit events.
 
 Audit events are emitted at `INFO`, so if you lower the log level, keep them with a directive for their target such as `RUST_LOG=warn,windmill:audit=info`.
 

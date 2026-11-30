@@ -279,14 +279,22 @@ The default docker-compose file exposes the Caddy reverse proxy on port 80, conf
 
 #### Client IP behind a reverse proxy
 
-The servers take a request's client IP from its TCP connection. That IP is recorded in [audit logs](../../core_concepts/14_audit_logs/index.mdx#client-ip-and-user-agent), checked against a token's [allowed IPs](../../core_concepts/59_user_tokens/index.mdx#allowed-ips) and used by the per-IP login rate limit.
-Forwarding headers are believed only when the connection comes from a proxy listed in the `TRUSTED_PROXIES` [environment variable](../../core_concepts/47_environment_variables/index.mdx#list-of-environment-variables), a comma-separated list of addresses or CIDRs.
-Behind a trusted proxy, `X-Forwarded-For` is read from the right, up to the first address that is not itself a trusted proxy.
+The servers take a request's client IP from its TCP connection, or from the forwarding headers of a proxy they trust.
+That IP is recorded in [audit logs](../../core_concepts/14_audit_logs/index.mdx#client-ip-and-user-agent), used by the per-IP login rate limit, and checked against a token's [allowed IPs](../../core_concepts/59_user_tokens/index.mdx#allowed-ips) and the [instance IP allowlist](../18_instance_settings/index.mdx#ip-allowlist).
+Behind a trusted proxy, `X-Forwarded-For` is read from the right, up to the first address that is not itself a trusted proxy, so a client cannot prepend an address of its choice.
 
-- The default is loopback only, plus the private ranges on Windmill Cloud. A proxy on the same host needs nothing, but a reverse proxy on another address (nginx, Traefik, a Kubernetes ingress) must be listed. Until it is, Windmill sees every client as the proxy's address.
-- Setting the variable replaces the default. `none` trusts no proxy.
-- `X-Real-IP` is not read on its own, because many proxies pass a client's own value through. If the edge in front of Windmill writes a single header with the client's address on every request, name it in `CLIENT_IP_HEADER` (for example `CF-Connecting-IP`, `CloudFront-Viewer-Address` or `X-Real-IP`). It is then read instead of `X-Forwarded-For`.
-- In the Docker compose setup, list Caddy's address rather than the compose network's range: workers share that network, so a job could otherwise forge its client address.
+The provided Docker compose setup and Helm chart need no configuration:
+
+- The compose file sets `TRUSTED_PROXIES=caddy` on the server, so only Caddy is trusted, by its service name. Workers share that network but cannot forge their client address.
+- With no trusted proxies set (the Helm chart's default), the servers trust loopback and the private ranges (`10.0.0.0/8`, `172.16.0.0/12`, `192.168.0.0/16`, `fc00::/7`), where an ingress controller or a cloud load balancer reaches them from. The trade-off: any host on that private network, a Windmill job included, can name its own client address. A leaked IP-restricted token stays restricted for an outsider, whose requests come through the ingress, but not for someone who can run a job, and the instance IP allowlist cannot be turned on.
+
+Configure it on the Client IP page of the [instance settings](../18_instance_settings/index.mdx#client-ip) (Authentication → Client IP), where changes apply to every server without a restart, or with the `TRUSTED_PROXIES`, `TRUST_CLOUDFLARE` and `CLIENT_IP_HEADER` [environment variables](../../core_concepts/47_environment_variables/index.mdx#list-of-environment-variables) on the servers, which take precedence over the page:
+
+- **To trust only your proxies** (recommended with token allowed IPs, required for the IP allowlist): set trusted proxies to the addresses your traffic arrives from, for example the AWS ALB subnets `10.0.0.0/20,10.0.16.0/20` or an ingress controller's pod CIDR. They accept IPs, CIDRs, hostnames and `private` (loopback plus the private ranges), and replace the default entirely. `none` trusts no proxy.
+- **Cloudflare in front of Windmill**: turn on Trust Cloudflare (`TRUST_CLOUDFLARE=true`) rather than listing Cloudflare's ranges as trusted proxies, which any Cloudflare Worker can send from. Audit logs and the login rate limit then see the client, but token allowed IPs and the IP allowlist still see the Cloudflare edge. When Caddy or ingress-nginx sits between Cloudflare and Windmill, it must also keep Cloudflare's forwarding header: Caddy's `trusted_proxies` global option (an example is commented in the provided Caddyfile), ingress-nginx's `use-forwarded-headers` and `proxy-real-ip-cidr`.
+- **An edge that writes one authoritative header**: name it as the client IP header (for example `CF-Connecting-IP`, `CloudFront-Viewer-Address` or nginx's `X-Real-IP`). It is then read instead of `X-Forwarded-For`, and only from a trusted proxy. `X-Real-IP` is never read on its own, because many proxies pass a client's own value through.
+
+The Client IP page also shows the address recorded for your own request and every peer that sent forwarding headers that were not believed. The server logs such a peer once an hour, with what to add.
 
 #### Use provided Caddy to serve https
 

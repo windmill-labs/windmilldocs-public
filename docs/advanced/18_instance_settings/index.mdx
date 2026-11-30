@@ -398,6 +398,19 @@ XML metadata url OR content for the SAML IdP.
 
 By default, metadata URLs that resolve to private or internal network addresses are blocked to protect against SSRF. For self-hosted deployments with an internal IdP, set the `ALLOW_PRIVATE_SAML_METADATA_URLS=true` environment variable to allow them. See [private or internal IdP metadata URLs](../../advanced/28_saml_and_scim/index.mdx#private-or-internal-idp-metadata-urls).
 
+### Client IP
+
+Which reverse proxies are trusted to report a request's client IP: trusted proxies, Cloudflare's ranges and a client IP header, each overridden by its environment variable when that is set.
+See [Client IP behind a reverse proxy](../1_self_host/index.mdx#client-ip-behind-a-reverse-proxy).
+
+#### IP allowlist
+
+On Enterprise Edition, refuses every API request whose client IP is not listed, before authentication.
+To admit a VPN such as Tailscale, list the addresses its traffic reaches Windmill from: its exit IP, or the tailnet ranges (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`) when the servers are on the tailnet.
+`GET /api/client_ip` returns the address Windmill sees.
+Jobs calling the API always pass, and the page lets you keep webhooks, HTTP routes and other paths reachable from anywhere.
+It can be turned on only once trusted proxies are named explicitly, none covering a whole private range, and a save that would leave out your own address is refused; if you are locked out anyway, restart the servers with `INSTANCE_IP_ALLOWLIST_DISABLED=true`.
+
 ## Registries
 
 Add private registries for [UV](https://pypi.org/), [Bun](https://bun.sh/), [npm](https://www.npmjs.com/), [Nuget](https://www.nuget.org/), [PowerShell](https://learn.microsoft.com/en-us/azure/devops/artifacts/tutorials/private-powershell-library), [Maven/Java](../../getting_started/0_scripts_quickstart/13_java_quickstart/index.mdx#private-maven-registries), and [Cargo/Rust](../../getting_started/0_scripts_quickstart/9_rust_quickstart/index.mdx).

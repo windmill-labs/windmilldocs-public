@@ -196,8 +196,9 @@ This includes [integration trigger](../../triggers/11_native_triggers/index.mdx)
 A restricted token can't be exchanged for a login session or create login links, and is refused by [email triggers](../../triggers/1_email_triggers/index.mdx), since mail arrives through relays.
 The `WM_TOKEN` of jobs it starts is not restricted.
 
-Behind a reverse proxy, list the proxy in `TRUSTED_PROXIES`, or Windmill checks the proxy's address instead of the client's: see [Client IP behind a reverse proxy](../../advanced/1_self_host/index.mdx#client-ip-behind-a-reverse-proxy).
-To find the address to allow, call `GET /api/client_ip` from the machine that will use the token, for example `curl https://<your-instance>/api/client_ip`: it returns the address Windmill sees, and a proxy's own address means `TRUSTED_PROXIES` is missing it.
+Behind a reverse proxy on a public address, add it to the trusted proxies, or Windmill checks the proxy's address instead of the client's.
+While no trusted proxies are set, private addresses are trusted, so any host on the private network, a job included, can claim an allowed address: see [Client IP behind a reverse proxy](../../advanced/1_self_host/index.mdx#client-ip-behind-a-reverse-proxy).
+To find the address to allow, call `GET /api/client_ip` from the machine that will use the token, for example `curl https://<your-instance>/api/client_ip`: it returns the address Windmill sees, and a proxy's own address means the trusted proxies are missing it.
 
 ## Managing tokens
 
