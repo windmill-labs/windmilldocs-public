@@ -298,7 +298,7 @@ The dynamic skip handler is useful for:
 2. Before the scheduled job executes, Windmill runs the handler script
 3. The handler receives `scheduled_for` (ISO 8601 datetime string) as a parameter
 4. If the handler returns `true`, the scheduled job executes normally
-5. If the handler returns any other value, the job is skipped (marked as success with `skipped` flag)
+5. If the handler returns any other value, the job is skipped: the run ends with the `skipped` status, counts as a success, and is hidden from the [Runs page](../5_monitor_past_and_future_runs/index.mdx#filters) by default
 6. If the handler throws an exception, normal error handling applies and the job fails
 
 #### Example handler
@@ -318,6 +318,9 @@ export async function main(scheduled_for: string): Promise<boolean> {
   return !isHoliday;
 }
 ```
+
+The handler decides from the scheduled time, before the job runs, which suits calendars and holidays.
+To skip based on what the job finds, for example a poll with no new data, use an [early stop](../../flows/2_early_stop.md) with the `Skipped` status on the step instead (see [trigger scripts](../../flows/10_flow_trigger.mdx#skip-runs-that-find-nothing)).
 
 From the schedule configuration, select your validation script in the "Dynamic skip" section.
 
@@ -397,7 +400,7 @@ Go the the script or flow's page, click on the `Advanced` button, fill in the da
 
 ![Schedule to run later](./16_schedule_to_run_later.webp 'Schedule to run later')
 
-You can see the future runs in the [Runs menu](../../core_concepts/5_monitor_past_and_future_runs/index.mdx), with toggle 'Planned later'. You can find the created_at date when the run was scheduled on from the API [get job endpoint](https://app.windmill.dev/openapi.html#tag/job/GET/w/{workspace}/jobs_u/get/{id}) .
+You can see the future runs in the [Runs menu](../../core_concepts/5_monitor_past_and_future_runs/index.mdx), with the `Show future jobs` toggle (clock icon) on, which is the default. You can find the created_at date when the run was scheduled on from the API [get job endpoint](https://app.windmill.dev/openapi.html#tag/job/GET/w/{workspace}/jobs_u/get/{id}) .
 
 ## Guides
 

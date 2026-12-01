@@ -1,12 +1,12 @@
 ---
-description: How do I use trigger scripts to poll external sources for new data in Windmill flows?
+description: How do I poll external sources for new data in Windmill flows, and keep the runs that find nothing off the Runs page?
 ---
 
 import DocCard from '@site/src/components/DocCard';
 
 # Trigger scripts
 
-Trigger scripts are designed to pull data from an external source and return all of the new items since the last run, without resorting to external webhooks. A trigger script is intended to be used as scheduled poll with [schedules](../core_concepts/1_scheduling/index.mdx) and [states](../core_concepts/3_resources_and_types/index.mdx#states) (rich objects in JSON, persistent from one run to another) in order to compare the execution to the previous one and process each new item in a [for loop](../flows/12_flow_loops.md). If there are no new items, the flow will be skipped.
+Trigger scripts are designed to pull data from an external source and return all of the new items since the last run, without resorting to external webhooks. A trigger script is intended to be used as scheduled poll with [schedules](../core_concepts/1_scheduling/index.mdx) and [states](../core_concepts/3_resources_and_types/index.mdx#states) (rich objects in JSON, persistent from one run to another) in order to compare the execution to the previous one and process each new item in a [for loop](../flows/12_flow_loops.md). When the trigger script finds no new items, an [early stop](./2_early_stop.md) on the trigger step ends the flow and marks the run as [skipped](#skip-runs-that-find-nothing).
 
 For more complex objects or when you need structured relational data instead of simple state tracking, consider using [Data tables](../core_concepts/11_persistent_storage/data_tables.mdx) which provide a workspace-scoped SQL database for storing and querying data.
 
@@ -125,3 +125,18 @@ You can find this exact Trigger Script on
 or many more examples [here](https://hub.windmill.dev/).
 
 :::
+
+## Skip runs that find nothing
+
+To keep those runs off the [Runs page](../core_concepts/5_monitor_past_and_future_runs/index.mdx), the trigger step stops the flow when it returns no new items and marks the run as skipped.
+Skipped runs are hidden from the Runs page by default: turn on the `Show skipped` [filter](../core_concepts/5_monitor_past_and_future_runs/index.mdx#filters) to see them.
+Runs that find new items run in full and stay visible.
+
+A trigger step added from the flow editor comes with this [early stop](./2_early_stop.md) already set:
+
+- Condition: `!result || (Array.isArray(result) && result.length == 0)`
+- Flow status: `Skipped`
+
+![Early stop with the Skipped status on a trigger step](./early_stop_skipped_status.webp 'Early stop with the Skipped status on a trigger step')
+
+If you built the flow another way, for example with the [CLI](../advanced/3_cli/index.mdx) or by editing its YAML, or if you removed the early stop, set it on the trigger step: open its `Run settings` tab, toggle on `Stop flow if` under `Flow control`, write the condition and set the flow status to `Skipped`.

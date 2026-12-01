@@ -34,7 +34,10 @@ You might also be interested in Audit logs:
 The Runs menu in each workspace provides a time series view where you can monitor different time slots.
 The green (respectively, red) dots being the tasks that succeeded (respectively, failed).
 
-You can filter the view per datetime, toggle "CRON schedules" to disable the display of past [scheduled](../1_scheduling/index.mdx) jobs and "Planned later" to disable the display of [schedules](../1_scheduling/index.mdx) planned for later.
+You can filter the view per datetime, turn off the `Show schedules` toggle (calendar icon) to hide [scheduled](../1_scheduling/index.mdx) runs, and the `Show future jobs` toggle (clock icon) to hide runs planned for later.
+
+A schedule keeps its next occurrence queued ahead of time, so an active schedule usually shows one run planned for later.
+That run is waiting for its scheduled time, not for a free worker.
 
 ![Time series](./1-runs-menu.webp 'Time series')
 
@@ -98,9 +101,13 @@ You can adjust the level of details by picking playing with filters on:
 - **Kind**: All / Runs / Previews / Dependencies
 - **[Trigger kind](#trigger)**: Webhook / Schedule / HTTP route / Kafka / ... - can be negated to exclude a kind, for instance to hide all scheduled runs
 - **Status**: All / Success / Failure
-- **Skipped flows**
+- **Skipped runs**: hidden by default, turn on `Show skipped` to include them. A run is skipped when an [early stop](../../flows/2_early_stop.md) set to the `Skipped` status ends it, when a flow-level early stop prevents it from running, or when a schedule's [dynamic skip](../1_scheduling/index.mdx#dynamic-skip-validation) handler does not return `true`. Use this to keep [scheduled polls](../../flows/10_flow_trigger.mdx#skip-runs-that-find-nothing) that find nothing off the Runs page
 - **Arguments**
 - **Results**
+
+With `Show skipped` on, the runs a [trigger script](../../flows/10_flow_trigger.mdx#skip-runs-that-find-nothing) skipped because they found nothing appear with a skip icon next to the run that found new items:
+
+![Runs page with skipped runs shown](./runs_show_skipped.webp 'Runs page with skipped runs shown')
 
 Example of filters in use:
 
