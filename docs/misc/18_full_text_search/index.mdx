@@ -103,6 +103,8 @@ There are two ways to make the index persistent (and avoid reindexing all jobs a
 
 It is also possible to store the index in a volume attached to the indexer container. The docker-compose.yml serves as an example of how to set it up (on `/tmp/windmill/search`).
 
+Object storage is optional for job search, but required for [service log search](../../core_concepts/36_service_logs/index.mdx#log-search).
+
 ## Using full text search
 
 Learn how full text search can be used to find [completed jobs](../../core_concepts/35_search_bar/index.mdx#searching-runs) and [service logs](../../core_concepts/36_service_logs/index.mdx#log-search)

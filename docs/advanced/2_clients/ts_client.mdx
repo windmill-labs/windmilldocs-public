@@ -129,3 +129,5 @@ export async function main() {
 </Tabs>
 
 `jobId` is the UUID of the job to cancel. `reason` is optional and is stored as the job's cancel reason, visible in the [runs menu](../../core_concepts/5_monitor_past_and_future_runs/index.mdx); it defaults to `cancelled via cancelJob method` when omitted.
+
+`workerIsDraining(jobId?)` returns whether the worker running the job is [shutting down](../../core_concepts/20_jobs/index.mdx#detect-a-worker-shutdown-from-a-job).

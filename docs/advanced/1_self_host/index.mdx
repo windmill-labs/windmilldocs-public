@@ -545,6 +545,7 @@ docker compose up -d
 Pull first: the download can take several minutes, and the running containers keep processing jobs meanwhile. `up -d` then recreates the containers in a few seconds and database migrations run on their own at startup.
 
 Database volume is persistent, so updating the database image within the same PostgreSQL major version is safe too. Moving to a new major version is not, and needs the steps in [Upgrade PostgreSQL to 18](#upgrade-postgresql-to-18). Windmill provides graceful exit for jobs in workers so it will not interrupt current jobs unless they are longer than docker stop hard kill timeout (30 seconds).
+A long-running script can [detect that its worker is shutting down](../../core_concepts/20_jobs/index.mdx#detect-a-worker-shutdown-from-a-job) and exit early.
 
 The previous images are not removed automatically. To reclaim the disk space, run `docker image prune -a`: it removes every image not used by a container on the host, including other projects' images.
 

@@ -40,6 +40,14 @@ The check happens when a worker picks the run up, not when it is submitted, so a
 
 In YAML, set `on_concurrency_limit: fail` in a script's `.script.yaml` metadata, at the top level of a flow's `value`, or in an inline step's `value`.
 
+## Order of waiting jobs
+
+Jobs queued on the same concurrency key start in order: for each [worker tag](../9_worker_groups/index.mdx#set-tags-to-assign-specific-queues), by [priority](../20_jobs/index.mdx#high-priority-jobs), then by when they became due.
+A job first in line that cannot start yet, for example because its own time window still holds it back, holds back the jobs behind it on the same key and tag.
+
+This lowers the throughput of a key with a high limit that runs many very short jobs per second.
+An instance admin can turn it off with the [Run concurrency-limited jobs in order](../../advanced/18_instance_settings/index.mdx#run-concurrency-limited-jobs-in-order) instance setting.
+
 ## Concurrency limit in Script & Flows
 
 ### Concurrency limit of a script

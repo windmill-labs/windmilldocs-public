@@ -448,9 +448,62 @@ The policy has the same shape as [flow step retries](../../flows/14_retries.md):
 - Once a retry is queued, [canceling](#canceling-a-job) the returned job no longer stops the chain; cancel the queued retry instead.
 - Retry is refused for [Hub](https://hub.windmill.dev/) scripts, for runs with `invisible_to_owner`, and for scripts with a [preprocessor](../43_preprocessors/index.mdx), unless an API call skips it with `skip_preprocessor=true`.
 
+## Detect a worker shutdown from a job
+
+A [worker](../9_worker_groups/index.mdx) that receives `SIGTERM` or `SIGINT` stops pulling jobs and waits for its current job to finish, without interrupting it or forwarding the signal.
+A long-running script can call `wmill.worker_is_draining()` (Python) or `workerIsDraining()` (TypeScript) between units of work and return early, so the worker can be replaced during a rollout.
+Both call `GET /api/w/{workspace}/jobs/worker_is_draining/{id}`, which returns `false` when the job is not executing on a worker, such as a [workflow-as-code](../31_workflows_as_code/index.mdx) job parked by `sleep()`.
+
+<Tabs className="unique-tabs">
+<TabItem value="python" label="Python" attributes={{className: "text-xs p-4 !mt-0 !ml-0"}}>
+
+```python
+import wmill
+
+def main(items: list[str]):
+    for i, item in enumerate(items):
+        if wmill.worker_is_draining():
+            return {"processed": i, "interrupted": True}
+        ...  # process item
+    return {"processed": len(items), "interrupted": False}
+```
+
+</TabItem>
+<TabItem value="bun" label="TypeScript" attributes={{className: "text-xs p-4 !mt-0 !ml-0"}}>
+
+```ts
+import * as wmill from 'windmill-client';
+
+export async function main(items: string[]) {
+	for (const [i, item] of items.entries()) {
+		if (await wmill.workerIsDraining()) {
+			return { processed: i, interrupted: true };
+		}
+		// process item
+	}
+	return { processed: items.length, interrupted: false };
+}
+```
+
+</TabItem>
+</Tabs>
+
+A job that returns early completes normally and is not run again.
+The `docker stop` timeout or Kubernetes `terminationGracePeriodSeconds` still kills the worker and its job when it runs out, and a [Docker](../../advanced/7_docker/index.mdx) job's container is stopped as soon as the worker shuts down.
+
 ## High priority jobs
 
 High priority jobs are jobs that are given a `priority` value between 1 and 100. Jobs with a higher priority value will be given precedence over jobs with a lower priority value in the job queue.
+
+## Low priority jobs
+
+On [Self-Hosted Enterprise](/pricing), the "Low priority" toggle in the [script settings](../../script_editor/settings.mdx#low-priority-script) and the [flow settings](../../flows/20_priority.md#low-priority-flows) makes a script or flow run only when no other job is waiting on the same [worker tags](../9_worker_groups/index.mdx), anywhere on the instance.
+Use it for large background flows that fan out into many jobs: when the queue is quiet they still use every worker on their tag, so there is no capacity to reserve.
+
+Every job a low-priority script or flow starts inherits its low priority: flow steps (including steps set to High priority), loop iterations and branches, subflows, and jobs a script starts with `wmill.runScript` or `wmill.runFlow`.
+A flow started with `wmill.runFlowAsync` (`run_flow_async` in Python) runs at ordinary priority.
+
+A running job is never interrupted, and under sustained load from other jobs a low-priority flow can wait for as long as that load lasts.
 
 ## Large job logs management
 

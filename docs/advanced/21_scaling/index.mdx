@@ -153,6 +153,8 @@ For mixed workloads where some jobs are more time-sensitive:
 
 This ensures critical jobs are never blocked by bulk operations.
 
+Without reserving workers, you can instead mark the bulk scripts and flows as [low priority](../../core_concepts/20_jobs/index.mdx#low-priority-jobs): they use every worker on their tag while the queue is quiet, and wait as soon as other jobs on that tag are waiting.
+
 <div className="grid grid-cols-2 gap-6 mb-4">
 	<DocCard
 		title="Worker groups"
@@ -173,6 +175,7 @@ Track worker performance to identify scaling needs:
 - **Queue metrics**: Monitor delayed jobs per tag and queue wait times
 - **Occupancy rates**: High sustained occupancy (>75%) suggests adding workers
 - **Worker alerts**: Get notified when workers go offline
+- **Resource usage**: Export each worker's CPU, memory and occupancy to [Prometheus or OpenTelemetry](../../misc/9_guides/otel/index.mdx#worker-resource-metrics), and see the [heaviest scripts](../../core_concepts/9_worker_groups/index.mdx#heaviest-scripts) per worker group
 
 <div className="grid grid-cols-2 gap-6 mb-4">
 	<DocCard

@@ -164,6 +164,7 @@ The tags of _native_ worker group are:
 <br />
 
 If you assign custom worker groups to all your workers, make sure that they cover all tags above, otherwise those jobs will never be executed.
+The [queue status](#queue-status) table flags any tag with jobs waiting and no worker listening to it.
 
 Button `Reset to native tags` will reset the tags of [_native_](#native-worker-group) worker group to a given worker group.
 
@@ -173,9 +174,9 @@ Button `Reset to all tags minus native ones` will reset the tags of [_default_](
 
 ![Reset to tags buttons](./reset_tags.webp 'Reset to tags buttons')
 
-To make custom tags available from the UI, go to the dedicated "Workers" tab on the workspace and click on the "Assignable Tags" button:
+To make custom tags assignable from the UI, open the Workers page, click "Manage tags" and add them in the "Custom tags" section.
 
-![Worker Group Assignable Tags](./worker_group_ui_2.png.webp)
+{/* Screenshot placeholder: the Workers page with the "Manage tags" drawer open, showing the "Custom tags" section with a few entries (e.g. `gpu`, `gpu-$args[size]`, `tag-$workspace`) and the add field below them. */}
 
 #### Restrict tags to specific workspaces
 
@@ -199,6 +200,7 @@ sensitive(^prod)                  everyone except prod itself (forks still allow
 The marker is opt-in per entry, so existing tag strings keep their exact meaning: a fork inherits a scoped tag only where you explicitly opt in with `*`. This is useful when the tag names a shared dev worker group; leave it off when a worker group is restricted precisely because a fork's code has not been reviewed yet. Assignable tags are configured in the instance settings, which requires superadmin privileges.
 
 Jobs within a same job queue can be given a [priority](../20_jobs/index.mdx#high-priority-jobs) between 1 and 100. Jobs with a higher priority value will be given precedence over jobs with a lower priority value in the job queue.
+Scripts and flows marked [low priority](../20_jobs/index.mdx#low-priority-jobs) run only when no other job is waiting on the same tags.
 
 ### How to assign worker tags to a worker group
 
@@ -231,6 +233,9 @@ You can assign a worker group to an entire flow in the flow's settings:
 A flow worker group tag overrides the tags of every step, including [AI agent tools](../54_ai_agents/index.mdx#where-tools-run) and sub-flows.
 Enable "Preserve step worker tags" below it to let steps that set their own tag run on it instead; steps without a tag still inherit the flow's.
 A worker must serve every tag an AI agent tool resolves to, or the agent step waits until it times out.
+
+A [subflow](../../flows/1_flow_editor.mdx#subflows) step has the same tag picker in its header, which runs the subflow on the chosen tag in place of the subflow's own.
+The subflow treats it as its flow worker group tag: its steps, including loop and branch iterations and nested subflows, run on it, and only those that set their own tag keep it when the subflow enables "Preserve step worker tags".
 
 ### Dynamic tag
 
@@ -272,6 +277,10 @@ In an assignable tag, `$args[...]` and `$flow_expr[...]` stand for any text, and
 
 `$workspace` is not a wildcard: it stands for the job's own workspace, so `tag-$workspace` allows no other workspace's tag.
 An entry with nothing fixed at its start and its end, such as `$args[x]`, confines nothing and lets anyone reach almost any tag, so give each one a fixed prefix or suffix, ideally both.
+
+An assignable tag with placeholders can be [restricted to specific workspaces](#restrict-tags-to-specific-workspaces) like any other, e.g. `gpu-$args[size](workspace1+workspace2)` or `$workspace-$args[size](prod*)`.
+A tag listed by its own name with a scope, such as `gpu-secret(workspace1)`, stays limited to that scope even when a dynamic entry fits it: with `gpu-$args[size]` also listed, a job in `workspace2` can run on `gpu-large` but not on `gpu-secret`.
+List `gpu-secret` without a scope as well to open it to every workspace.
 
 See [Deploy to staging prod](../12_staging_prod/index.md) to see a full UI flow to deploy to staging and prod.
 
@@ -357,6 +366,12 @@ The toggle sets `paused: true` in the worker group config, which can also be set
 
 [Agent workers](../28_agent_workers/index.mdx) have no config drawer: the server enforces the pause for them, so pause their group with the same API call.
 
+## Fairness reserve
+
+On the [Enterprise Edition](/pricing), a worker group can be a fairness reserve: its workers stay idle until [workspace fairness](../../advanced/18_instance_settings/index.mdx#workspace-fairness) caps a workspace, then pull only the jobs of the other workspaces.
+Give the group the same [tags](#set-tags-to-assign-specific-queues) as the shared pool it backs up, then enable "Fairness reserve" in its config, or set `fairness_reserve: true` in the [instance config](../57_infrastructure_as_code/index.mdx#worker-group-config-fields).
+[Agent workers](../28_agent_workers/index.mdx) cannot be a fairness reserve.
+
 ## Python runtime settings
 
 Configure Python-specific settings at the worker group level.
@@ -392,6 +407,11 @@ Add static and dynamic environment variables that will be passed to jobs handled
 		href="/docs/core_concepts/environment_variables"
 	/>
 </div>
+
+## Worker proxy
+
+By default, jobs receive the worker's `HTTP_PROXY`, `HTTPS_PROXY` and `NO_PROXY` environment variables, including [sandboxed](../../advanced/27_security_isolation/index.mdx) jobs.
+Turn off "Pass the worker's proxy to jobs" in the worker group config to keep them out of job runs, for example when only dependency installs should go through a corporate proxy.
 
 ## Autoscaling
 
@@ -541,23 +561,52 @@ Windmill includes a built-in interactive SSH-like REPL for each worker. This all
 - You can press `Ctrl+C` or use the **Cancel** button to stop a running job.  
 - If no command has run in the past 2 minutes, the first one may take up to ~15 seconds to start.
 
+## Failed job rates
+
+The Workers page shows the share of failed jobs of each worker and each worker group over the last 24 hours, with the last 100 jobs and the worker's whole life in the tooltip.
+A worker that fails more often than the rest of its group usually points at its host or configuration rather than at the scripts it ran.
+
+Scripts and flow steps are counted on the worker that ran them, a flow's own outcome is not.
+A job that returns [`wm_failure`](../10_error_handling/index.mdx#tag-a-successful-run-as-a-failure) or fails before its code starts counts as failed, and a canceled job does not.
+A worker that restarts under the same name keeps its counts.
+The same numbers are in the `job_stats` field of each worker returned by [`GET /api/workers/list`](https://app.windmill.dev/openapi.html#/operations/listWorkers).
+
 ## Queue metrics
 
-You can visualize metrics for delayed jobs per tag and queue delay per tag.
+The "Queue metrics" button on the Workers page opens the Queues drawer, available to users with the [superadmin](../16_roles_and_permissions/index.mdx#superadmin) or [devops](../16_roles_and_permissions/index.mdx#devops) role.
+It shows the live status of each job queue, one per [tag](#set-tags-to-assign-specific-queues), the history of delayed jobs, and the [queue metric alerts](#queue-metric-alerts).
 
-Queue metrics is an [Enterprise Edition](/pricing) feature.
+![Queues drawer with the queue status table and the jobs waiting per tag over 24 hours](./queues_drawer.webp 'Queues drawer')
 
-Metrics are available under "Queue metrics" button on the Workers page.
+### Queue status
 
-Only tags for jobs that have been delayed by more than 3 seconds in the last 14 days are included in the graph.
+The queue status table lists every tag with jobs running or waiting for more than 3 seconds, and how many workers listen to it.
+A tag with jobs waiting and no worker listening to it is listed first.
+If no worker group listens to that tag at all, for example because a script was assigned a custom tag, its jobs never run: [add the tag to a worker group](#how-to-assign-worker-tags-to-a-worker-group), or cancel them.
+The [Cancel jobs on unserved tags after (days)](../../advanced/18_instance_settings/index.mdx#cancel-jobs-on-unserved-tags-after-days) instance setting can cancel them automatically.
 
-![Queue Metrics](./queue_metrics.webp 'Queue Metrics')
+### Queue metrics charts
+
+The charts show, per tag, the number of jobs delayed by more than 3 seconds and the queue delay, over up to 14 days: queue metrics are kept for 14 days.
+The same data is available from `GET /api/workers/queue_status` and `GET /api/workers/queue_metrics_series?window_secs=<seconds>`, with the superadmin or devops role.
 
 ### Queue metric alerts
 
-[Enterprise Edition](/pricing) users can set up [Critical alerts](../37_critical_alerts/index.mdx) on the [Queue Metrics page](#queue-metrics), and be notified when the number of delayed jobs in a queue is above a certain threshold for more than a configured amount of time. The "cooldown" parameter determines the minimum duration between two consecutive alerts if the number of waiting jobs are fluctuating around the configured threshold.
+[Enterprise Edition](/pricing) users can set up [Critical alerts](../37_critical_alerts/index.mdx) in the [Queues drawer](#queue-metrics), and be notified when the number of delayed jobs in a queue is above a certain threshold for more than a configured amount of time. The "cooldown" parameter determines the minimum duration between two consecutive alerts if the number of waiting jobs are fluctuating around the configured threshold.
+
+When [workspace fairness](../../advanced/18_instance_settings/index.mdx#workspace-fairness) is enabled, the waiting jobs of a capped workspace do not count toward the threshold on a tag where that workspace is running jobs, and the alert lists the jobs it left out.
 
 ![Queue Metrics](./queue_metrics_alert.webp 'Queue Metrics Alert')
+
+## Heaviest scripts
+
+The "Heaviest scripts" button on the Workers page ranks scripts by jobs, runtime, peak memory and CPU time per worker group, over the last 24 hours, 7 days or 30 days.
+Use it to see which scripts load a worker group before resizing it or moving a script to another [tag](#set-tags-to-assign-specific-queues).
+It is visible to [superadmins and devops](../16_roles_and_permissions/index.mdx#devops), and the same data is available from [`GET /api/workers/runnable_stats`](https://app.windmill.dev/openapi.html#/operations/getRunnableStats).
+
+![Heaviest scripts](./heaviest_scripts.webp 'Heaviest scripts')
+
+The table shows the top 100 rows and keeps 30 days of data.
 
 ## Process isolation and security
 

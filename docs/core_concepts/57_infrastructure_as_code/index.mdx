@@ -425,7 +425,7 @@ This dumps the current global settings and worker configs as YAML via the API.
 | `expose_metrics` | bool | Enable Prometheus metrics |
 | `smtp_settings` | object | SMTP config (`smtp_host`, `smtp_port`, `smtp_username`, `smtp_password`, `smtp_from`, `smtp_tls_implicit`) |
 | `oauths` | object | OAuth providers, keyed by provider name |
-| `otel` | object | OpenTelemetry config (`otel_exporter_otlp_endpoint`, `tracing_enabled`, `metrics_enabled`, `logs_enabled`) |
+| `otel` | object | OpenTelemetry config (`otel_exporter_otlp_endpoint`, `otel_exporter_otlp_headers`, `otel_exporter_otlp_protocol`, `tracing_enabled`, `metrics_enabled`, `logs_enabled`) |
 | `pip_index_url` | string | Custom pip index URL |
 | `pip_extra_index_url` | string | Extra pip index URL |
 | `npm_config_registry` | string | Custom npm registry |
@@ -459,6 +459,7 @@ Keys are worker group names (e.g. `default`, `native`, `gpu`).
 | `priority_tags` | object | Tag priority mapping |
 | `autoscaling` | object | Autoscaling config (`enabled`, `min_workers`, `max_workers`, `integration`) |
 | `paused` | bool | [Pause the worker group](../9_worker_groups/index.mdx#pause-a-worker-group): its workers stop pulling jobs and keep running |
+| `fairness_reserve` | bool | Make the group a [fairness reserve](../9_worker_groups/index.mdx#fairness-reserve) ([Enterprise Edition](/pricing)) |
 | `object_store_cache_config` | object | Object storage this group caches dependencies in, instead of the instance one ([Enterprise Edition](/pricing)). Same shape as the instance object storage settings, see [dependency cache object storage](../9_worker_groups/index.mdx#dependency-cache-object-storage) |
 
 ## Workspace content with the CLI

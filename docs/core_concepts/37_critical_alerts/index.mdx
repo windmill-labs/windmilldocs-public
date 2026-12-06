@@ -21,6 +21,9 @@ Critical alerts are generated under the following conditions:
 - Number of [jobs waiting in queue](../9_worker_groups/index.mdx#queue-metric-alerts) is above a threshold for more than a specified amount of time.
 - API token is about to expire (within 7 days) or has expired (requires ["Alert on token expiry"](../../advanced/18_instance_settings/index.mdx#alert-on-token-expiry) to be enabled in instance settings).
 - A [schedule skips occurrences](../1_scheduling/index.mdx#skipped-occurrences) because its last 3 runs in a row started or finished too late.
+- Pending jobs have waited more than a day on a [worker tag](../9_worker_groups/index.mdx#set-tags-to-assign-specific-queues) that no worker serves (at most once a day, can be silenced with ["Mute stranded job alerts"](../../advanced/18_instance_settings/index.mdx#mute-stranded-job-alerts)).
+- A workspace stays capped by [workspace fairness](../../advanced/18_instance_settings/index.mdx#workspace-fairness) for 5 minutes (recovers once it is no longer capped).
+- Every worker serving a tag runs a job waiting on a child queued on that same tag (see [`TAG_DEADLOCK_GRACE_SECS`](../47_environment_variables/index.mdx)).
 - A disk used by a server or a worker is running low on space (see [Low disk alerts](#low-disk-alerts)).
 
 ## Token expiration notifications

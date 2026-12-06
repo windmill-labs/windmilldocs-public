@@ -28,6 +28,8 @@ On the left menu, you can navigate to Service logs.
 
 :::info
 Full text search is a feature available in Windmill EE, however, note that it is disabled by default in the example docker compose. To enable full text search on logs and completed jobs, you need to spin up the indexer service, [learn how to](../../misc/18_full_text_search/index.mdx).
+
+Log search also requires [instance object storage](../38_object_storage_in_windmill/index.mdx#instance-object-storage), where the matching lines are read from.
 :::
 
 You can type any string on the search bar to query logs, the hosts that matched your query will be shown on the left pane with the count of lines that matched the query.
@@ -37,24 +39,15 @@ If you select a host, you will get the most recent lines that match your query (
 ![Search results](./service_log_search_results.webp)
 
 
-Queries are parsed by Tantivy's [QueryParser](https://docs.rs/tantivy/latest/tantivy/query/struct.QueryParser.html), which lets you build relatively complex and useful queries. For example, you can try searching:
+### Query syntax
 
-```
-worker_group:default ping
-```
-To limit the search to workers in the default worker group.
+A query is a list of terms separated by spaces, matched case-insensitively, and a line matches when it contains all of them.
+There is no field syntax, no boolean operators and no wildcards, and quotes do not make a phrase: `"health check"` matches every line containing both words, in any order.
+Terms are matched against the message and the fields of the line, such as the target, the span, the workspace and the worker name.
+The host, the mode, the worker group and the time window come from the pickers above the search bar, not from the query.
 
-The fields that are indexed and can be used for this kind of search are:
-
-| Filed name  | Type | Description |
-| ----------- | ---- | ----------- |
-|host         | TEXT | The hostname, e.g windmill-workers-7cbf97c994-lptqj |
-|mode         | TEXT | The mode, `worker`, `server` or `indexer` |
-|worker_group | TEXT | Worker Group associated (if applicable) |
-|timestamp    | DATE | This is the timestamp of the log file used to store the logs internally, meaning that it's inaccurate of up to a minute. |
-|file_name    | TEXT | Name of the file associated in s3 or in disk. |
-|logs         | TEXT | the log lines themselves. `logs:<query>` is equivalent to `query` |
-
+Search reaches back over the [index time window](../../advanced/18_instance_settings/index.mdx#max-index-time-window) of the indexer, 7 days by default, rounded up to whole UTC days and never past the [retention period](#log-retention).
+Older logs stay readable in the log viewer until they expire.
 
 ## Log storage
 
@@ -66,9 +59,16 @@ Windmill provides a flexible solution for log storage depending on your setup:
 - **Enterprise Edition** (with [Instance object storage](../38_object_storage_in_windmill/index.mdx#instance-object-storage)):
   For users with the Enterprise Edition (EE), logs can be stored in S3 if instance object storage is configured. This option provides more scalable storage and is ideal for larger-scale deployments or where long-term log retention is important.
 
+With log search enabled, the indexer writes the log lines to a columnar (Parquet) store under the `logs_store/` prefix of instance object storage, and both search results and the log viewer read from it.
+Each raw log file under `logs/services/` is deleted as soon as it is ingested, within minutes of its upload, so tooling that reads that prefix from the bucket only sees the most recent files.
+A JSON line read back from the store can differ from the original in key order.
+Clearing the service logs index deletes no logs: the index is rebuilt from the store.
+
 ### Log retention
 
-Windmill retains logs no older than two weeks. You can decide if this retention policy also applies to the logs stored on s3 through the Instance Settings.
+Service logs are kept for 14 days by default, set with the [Retention in secs](../../advanced/18_instance_settings/index.mdx#retention-in-secs) instance setting under Service logs.
+It applies to the database entries, the files on disk and the columnar store.
+Without the indexer, the raw log files uploaded to object storage are only deleted when ["Delete logs from s3 periodically"](../38_object_storage_in_windmill/index.mdx#large-job-logs-management) is on.
 
 ## Visibility
 

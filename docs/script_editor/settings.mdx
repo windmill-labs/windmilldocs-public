@@ -181,6 +181,10 @@ You can also configure a **retention period** instead of immediate deletion: tog
 
 Jobs within a same job queue can be given a [priority](../core_concepts/20_jobs/index.mdx#high-priority-jobs) between 1 and 100. Jobs with a higher priority value will be given precedence over jobs with a lower priority value in the job queue.
 
+### Low priority script
+
+Jobs of this script, and every job they start, run only when no other job is waiting on the same worker tags ([Self-Hosted Enterprise](/pricing) only), see [low priority jobs](../core_concepts/20_jobs/index.mdx#low-priority-jobs).
+
 ### Runs visibility
 
 When this [option](../core_concepts/5_monitor_past_and_future_runs/index.mdx#invisible-runs) is enabled, manual [executions](../core_concepts/5_monitor_past_and_future_runs/index.mdx) of this script are invisible to users other than the user running it, including the [owner(s)](../core_concepts/16_roles_and_permissions/index.mdx). This setting can be overridden when this script is run manually from the advanced menu (available when the script is [deployed](../core_concepts/0_draft_and_deploy/index.mdx)).

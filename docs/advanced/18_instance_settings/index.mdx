@@ -120,6 +120,25 @@ You will find a helper to convert days, hours, minutes, and seconds to seconds.
 
 Toggle to keep Job directories after execution at `/tmp/windmill/<worker>/<job_id>`.
 
+### Workspace fairness
+
+On the [Enterprise Edition](/pricing), workspace fairness keeps one workspace from holding a shared worker pool: a workspace whose share of recent jobs reaches the configured maximum percent is capped, and workers pull its jobs less often until its share drops back.
+It is only useful when several workspaces share the same workers, and a [fairness reserve](../../core_concepts/9_worker_groups/index.mdx#fairness-reserve) worker group can keep capacity for the other workspaces while one is capped.
+
+### Run concurrency-limited jobs in order
+
+Jobs waiting on a [concurrency limit](../../core_concepts/21_concurrency_limits/index.md#order-of-waiting-jobs) start in order, per tag and priority. On by default.
+Like concurrency limits, it is an [Enterprise Edition](/pricing) feature.
+
+### Max jobs queued per workspace
+
+Maximum number of [jobs](../../core_concepts/20_jobs/index.mdx) a workspace can have queued at once, across every concurrency key and script: new jobs past it are rejected, and jobs already queued keep running. Default 20000, set 0 to disable. Cloud only.
+
+### Cancel jobs on unserved tags after (days)
+
+Cancel pending jobs whose [worker tag](../../core_concepts/9_worker_groups/index.mdx#queue-status) no worker has served for this many days.
+Left empty, such jobs are only reported by a daily [critical alert](../../core_concepts/37_critical_alerts/index.mdx) once they have waited a day.
+
 ### License key
 
 The license key is used to enable [Enterprise Edition](/pricing). You can get one by starting a free trial from the [pricing page](/pricing) or by contacting us at contact@windmill.dev
@@ -533,6 +552,12 @@ Toggling this setting takes effect immediately, without restarting the instance.
 
 This setting is only available on [Enterprise Edition](/pricing).
 
+### Mute stranded job alerts
+
+Stop sending the daily [critical alert](../../core_concepts/37_critical_alerts/index.mdx) that lists pending jobs whose tag no worker has served for a day.
+It does not affect [Cancel jobs on unserved tags after (days)](#cancel-jobs-on-unserved-tags-after-days).
+This setting is only available on [Enterprise Edition](/pricing).
+
 ### Slack
 
 Connecting your instance to a Slack workspace enables [critical alerts](#critical-alert-channels) to be sent to a Slack channel.
@@ -679,6 +704,8 @@ Enable to collect telemetry data and send it to an [OpenTelemetry](https://opent
 
 The transport protocol can also be selected from a dropdown: **grpc** (default, port 4317) or **http/protobuf** (port 4318, sets `OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf`). Use `http/protobuf` when your collector or network environment does not support gRPC. Follow this [guide](../../misc/9_guides/otel/index.mdx) for an example setup.
 
+More options, such as the service name, the environment, extra resource attributes and the metrics temporality, are set with [environment variables](../../misc/9_guides/otel/index.mdx#environment-variables).
+
 ### HTTP tracing
 
 HTTP tracing captures HTTP/HTTPS requests made by job scripts as observability spans within the job details UI. Traces are stored and correlated with the job, displaying method, URL, status code, and timing information.
@@ -719,6 +746,14 @@ Capturing traces requires [Enterprise Edition](/pricing).
 
 ### Prometheus
 Expose [Prometheus](https://prometheus.io/) metrics for workers and servers on port 8001 at /metrics.
+Workers report their own CPU, memory and occupancy there, see [worker resource metrics](../../misc/9_guides/otel/index.mdx#worker-resource-metrics).
+
+## Service logs
+
+### Retention in secs
+
+How long [service logs](../../core_concepts/36_service_logs/index.mdx#log-retention) are kept, 14 days by default.
+This setting can also be controlled via the `SERVICE_LOG_RETENTION_SECS` env var.
 
 ## Indexer 
 
@@ -726,7 +761,7 @@ Expose [Prometheus](https://prometheus.io/) metrics for workers and servers on p
 
 ### Max index time window
 
-Maximum time window (in days) that the indexer looks back when indexing jobs and service logs. Defaults to 7 days. This caps both the initial population of the index and periodic cleanup — documents older than the window are not indexed and are evicted on the next refresh cycle. Windmill internally uses `min(max_index_time_window_secs, retention_period_secs)` so the window never exceeds the configured [retention period](#retention-period-in-secs). Setting the value to 0 disables the time window and falls back to the retention period alone.
+Maximum time window (in days) that the indexer looks back when indexing jobs and service logs. Defaults to 7 days. This caps both the initial population of the index and periodic cleanup — documents older than the window are not indexed and are evicted on the next refresh cycle. Windmill internally uses `min(max_index_time_window_secs, retention_period_secs)` so the window never exceeds the configured [retention period](#retention-period-in-secs), or the [service log retention](#retention-in-secs) for service logs. Setting the value to 0 disables the time window and falls back to the retention period alone.
 
 This setting can also be controlled via the `TANTIVY_MAX_INDEX_TIME_WINDOW__S` env var.
 

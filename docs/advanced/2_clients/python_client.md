@@ -58,6 +58,7 @@ The client provides both module-level convenience functions and a `Windmill` cla
 - `test_flow(path, args, steps)` - Run a deployed flow with some steps mocked or replaced by functions of the calling script, and return its result (`test_flow_async` returns the job id). See [Test a deployed flow from a script](../../flows/18_test_flows.mdx#test-a-deployed-flow-from-a-script)
 - `get_result(job_id)` - Get the result of a completed job
 - `cancel_job(job_id, reason=None)` - Cancel a queued or running job
+- `worker_is_draining(job_id=None)` - Whether the worker running the job is [shutting down](../../core_concepts/20_jobs/index.mdx#detect-a-worker-shutdown-from-a-job)
 - `get_state()` - Get the script's state
 - `set_state(value)` - Set the script's state
 

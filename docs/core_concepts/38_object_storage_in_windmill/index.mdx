@@ -472,7 +472,7 @@ This allows the handling of large-scale logs with minimal database impact, suppo
 
 For large logs storage (and display) and cache for distributed Python jobs, you can [connect your instance to a bucket](../../advanced/18_instance_settings/index.mdx#instance-object-storage). This feature is at the Instance-level, and has no overlap with the Workspace object storage.
 
-When instance object storage is configured from the UI, the **Monitor logs on S3** toggle (`monitor_logs_on_s3`) defaults to **on** — meaning Windmill mirrors service logs and job log chunks to the configured bucket for long-term storage and search. You can explicitly disable it if you prefer to keep logs on disk/DB only.
+When instance object storage is configured from the UI, the **Delete logs from s3 periodically** toggle (`monitor_logs_on_s3`) defaults to **on**: expired job and [service logs](../36_service_logs/index.mdx#log-retention) are then deleted from the bucket as well as from disk. Turn it off to keep logs in object storage indefinitely.
 
 ### Storage usage by folder
 
