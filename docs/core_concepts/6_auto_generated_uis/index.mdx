@@ -94,17 +94,15 @@ In Windmill Web IDE or [VS Code extension](../../cli_local_dev/1_vscode-extensio
 	/>
 </div>
 
-## Build App
+## Build app
 
-You can generate a dedicated [app](../../full_code_apps/index.mdx) to execute your script or flow.
+From the detail page of a deployed script or flow, `Build app` generates a React [full-code app](../../full_code_apps/index.mdx) with a form built from its inputs, and opens it in the app editor as an unsaved draft.
 
-<video
-	className="border-2 rounded-lg object-cover w-full h-full dark:border-gray-800"
-	controls
-	src="/videos/cowsay_app.mp4"
-/>
+![Build app](./build_app.webp 'Generated app in the full-code app editor')
 
-<br />
+The app calls the script or flow by path as a [backend runnable](../../full_code_apps/2_backend_runnables/index.mdx), so redeploying the script or flow changes what the app runs.
+Adding an argument does not update the form: edit `App.tsx`, or click `Build app` again for a fresh app.
+[Resource](../3_resources_and_types/index.mdx) arguments are entered as a `$res:` path in a text field.
 
 This is the recommended way to share scripts and flows with members whose [role](../16_roles_and_permissions/index.mdx#workspace-roles) does not author, the second option being to share the script and the [variables](../2_variables_and_secrets/index.mdx) it depends on. Note that sharing a variable with a member gives them read access to its value, secrets included, whatever their role.
 
@@ -114,15 +112,12 @@ The apps will be permissioned on behalf of the [admin/author](../16_roles_and_pe
 
 > View from the [Runs](../5_monitor_past_and_future_runs/index.mdx) menu.
 
-<br />
-
-At last, this is an easy way to get an app for your scripts and flows to be customized with [Styling](../../apps/4_app_configuration_settings/4_app_styling.mdx) and [Components](../../apps/4_app_configuration_settings/1_app_component_library.mdx).
-
 <div className="grid grid-cols-2 gap-6 mb-4">
 	<DocCard
-		title="Instant preview & testing"
-		description="Windmill allows users to see and test what they are building directly from the editor, even before deployment."
-		href="/docs/core_concepts/instant_preview"
+		title="Full-code apps"
+		description="Build apps with React or Svelte connected to Windmill backend runnables."
+		href="/docs/full_code_apps"
+		color="orange"
 	/>
 </div>
 

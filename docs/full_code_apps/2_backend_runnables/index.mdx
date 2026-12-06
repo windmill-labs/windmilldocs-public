@@ -3,6 +3,8 @@ description: Define backend scripts in any language that run on Windmill workers
 ---
 
 import DocCard from '@site/src/components/DocCard';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
 
 # Backend runnables
 
@@ -34,6 +36,55 @@ backend/query.pg.sql        → PostgreSQL inline script, ID: "query"
 ```
 
 No `.yaml` file is needed for code-only runnables.
+
+## Sharing code between runnables
+
+An inline runnable can import another inline runnable of the same app by its ID, as a relative import.
+This keeps shared code inside the app instead of moving it to a separate workspace [script](../../script_editor/index.mdx).
+
+<Tabs className="unique-tabs">
+<TabItem value="typescript" label="TypeScript (Bun)" attributes={{className: "text-xs p-4 !mt-0 !ml-0"}}>
+
+```typescript
+// backend/helpers.ts
+export function greet(name: string) {
+  return `Hello, ${name}!`;
+}
+```
+
+```typescript
+// backend/get_user.ts
+import { greet } from "./helpers";
+
+export async function main(name: string) {
+  return greet(name);
+}
+```
+
+</TabItem>
+<TabItem value="python" label="Python" attributes={{className: "text-xs p-4 !mt-0 !ml-0"}}>
+
+```python
+# backend/helpers.py
+def fmt(value: int) -> str:
+    return f"{value:,}"
+```
+
+```python
+# backend/get_user.py
+from .helpers import fmt
+
+def main(value: int):
+    return fmt(value)
+```
+
+</TabItem>
+</Tabs>
+
+Imports work between TypeScript (Bun) runnables and between Python runnables, not across the two languages, and an imported runnable can import others in turn.
+The imported runnable's own dependencies are included in the importing runnable's lock file.
+A runnable that only holds helpers needs no `main` function; it still appears in the generated `wmill.ts` bindings, but don't call it from the frontend.
+A TypeScript runnable with the ID `main` cannot be imported, so give shared code any other ID.
 
 ## Explicit YAML config
 

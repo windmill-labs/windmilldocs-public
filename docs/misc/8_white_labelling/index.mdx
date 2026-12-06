@@ -164,3 +164,6 @@ The `topBar` path options behave as follows:
 - `editableSummary`: enable or disable editing of the flow summary.
 
 The same `topBar` options are available on the `ScriptBuilder` component.
+
+Set `aiFlowInputs: false` at the top level of `customUi` so that no AI feature in the flow builder (`Fill inputs`, the `Suggest an expression with AI` button next to each input, or the flow AI chat) can add, change or remove the flow's inputs.
+Step input suggestions then only use existing flow inputs and other available data, such as previous step results.
