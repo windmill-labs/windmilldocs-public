@@ -442,7 +442,8 @@ The `job_isolation` instance setting can be set to `nsjail_sandboxing` to enable
 
 Configure it from [Instance settings](../18_instance_settings/index.mdx) or via the [Infrastructure as code](../../core_concepts/57_infrastructure_as_code/index.mdx) YAML configuration.
 
-When `job_isolation` is set to `nsjail_sandboxing` but the NSJAIL binary is not available on a worker, all jobs on that worker will fail until NSJAIL is installed or the setting is changed. NSJAIL availability is always probed at worker startup regardless of `DISABLE_NSJAIL`.
+When `job_isolation` is set to `nsjail_sandboxing` but NSJAIL cannot run on a worker, all jobs on that worker will fail until NSJAIL can run there or the setting is changed.
+NSJAIL availability is always probed at worker startup regardless of `DISABLE_NSJAIL`, by running a test jail, so a worker that ships nsjail without the privileges to create a jail counts as unavailable.
 
 All language executors (Python, TypeScript/Bun, Deno, Go, Bash, Rust, C#, Java, Ansible, PHP, Ruby) respect this setting through a centralized `is_sandboxing_enabled()` check.
 

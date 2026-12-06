@@ -195,23 +195,50 @@ Example:
 wmill.datatable()
 ```
 
+### Tables forked without rows
+
+When a [workspace fork](../../advanced/20_workspace_forks/index.mdx) clones a data table with its schema and data, the tables listed in `Tables forked without rows`, under `Fork settings` in the data table's settings, are created empty.
+
 ---
 
 ## Migrations
 
-You can version a data table's schema with SQL migrations. A migration is a pair of SQL statements - an `up` migration that applies a change (for example `CREATE TABLE`) and an optional `down` migration that reverts it. Applied migrations are tracked in a `_wm_migrations` table inside each data table, so a migration is never applied twice, and migrations run in timestamp order.
+You can version a data table's schema with SQL migrations. A migration is a pair of SQL statements - an `up` migration that applies a change (for example `CREATE TABLE`) and an optional `down` migration that reverts it. Applied migrations are tracked in a `_wm_migrations` table inside each data table, so a migration is never applied twice, and migrations run in timestamp order (only relative to migrations with an overlapping [schema scope](#schema-scope)).
 
 Each migration runs as a normal user-permissioned Windmill `postgresql` job (labelled `datatable_migration`), so applications and rollbacks show up in the [runs history](../20_jobs/index.mdx) and failures surface the underlying Postgres error.
 
+### Schema scope
+
+A migration can declare the schemas it changes with a `-- schemas` line in the leading comment block of its `up` SQL:
+
+```sql
+-- schemas sales, billing
+BEGIN;
+
+ALTER TABLE sales.orders ADD COLUMN invoice_id BIGINT;
+CREATE INDEX ON billing.invoices (customer_id);
+
+END;
+```
+
+A scoped migration only waits on earlier migrations whose schemas overlap its own, so migrations on unrelated schemas can be applied or reverted independently.
+A migration without the line applies to the whole database: it waits on every earlier migration and every later one waits on it.
+The generated initial migration is a whole-database migration.
+The scope controls ordering only: Windmill does not check that the SQL stays inside the schemas it declares, so declare every schema the migration changes or depends on.
+
+To apply the pending migrations of one schema without the rest, use **Run pending on `<schema>` only** in the **Run all** menu or [`wmill datatable migrate up --schema <schema>`](../../advanced/3_cli/datatable.md#applying-migrations).
+
 ### From the UI
 
-Go to `workspace settings` -> `Data Tables` and click **Migrations** next to a data table to open the migrations modal. From there you can:
+Go to `workspace settings` -> `Data Tables` and click **Migrations** next to a data table to open the migrations modal.
+Migrations are off for a data table until a workspace admin clicks **Enable migrations** there.
+From there you can:
 
-- Create a **New** migration with `Up` / `Down` SQL editors, and optionally **Create and run** it in one step (the insert is reverted if the run fails).
+- Create a **New** migration with `Up` / `Down` SQL editors, and optionally **Create and run** it in one step (the insert is reverted if the run fails). The schema picker writes the [`-- schemas`](#schema-scope) line.
 - **Run** or **Revert** an individual migration, or **Run all** pending migrations. A status dot shows whether each migration has been applied (green), is not yet applied (orange), or has an unknown state (grey).
 - **Generate initial migration**, which snapshots the data table's current schema into a first migration and marks it as already applied (with no `down`), so it is never re-run. This is useful to bring an existing data table under migration control.
 
-Running or reverting a migration out of order (one that has earlier un-run migrations, or later applied ones) asks for confirmation first, and deletions always confirm.
+Running or reverting a migration out of order (one that has earlier un-run migrations, or later applied ones, whose [scope](#schema-scope) overlaps its own) asks for confirmation first, and deletions always confirm.
 
 ![Migrations modal](./datatable_images/migrations_modal.webp 'Migrations modal')
 
@@ -220,13 +247,19 @@ Running or reverting a migration out of order (one that has earlier un-run migra
 Migrations are stored as [workspace files](../../advanced/3_cli/sync.mdx) under `migrations/datatable/<datatable>/` and can be scaffolded, applied and rolled back with the `wmill datatable migrate` commands:
 
 ```bash
-wmill datatable migrate new add_users_table   # scaffold .up.sql / .down.sql files
-wmill datatable migrate status                 # list migrations and whether they have run
-wmill datatable migrate up                     # apply all pending migrations
-wmill datatable migrate down                   # roll back the most recent migration
+wmill datatable migrate new add_users_table --schemas sales   # scaffold .up.sql / .down.sql files scoped to sales
+wmill datatable migrate status                                 # list migrations, whether they have run, and their schemas
+wmill datatable migrate up                                     # apply all pending migrations
+wmill datatable migrate up --schema sales                      # apply only the pending migrations on sales
+wmill datatable migrate down                                   # roll back the most recent migration
 ```
 
 See the [CLI datatable reference](../../advanced/3_cli/datatable.md#managing-migrations) for the full command reference and sync behavior. If the workspace has [git sync](../../advanced/11_git_sync/index.mdx#type-filters) enabled, migrations are committed to the linked repository as they are created, edited or deleted.
+
+### From the AI chat
+
+In its global mode, used by [AI sessions](../69_ai_sessions/index.mdx), the [Windmill AI chat](../22_ai_generation/index.mdx#windmill-ai-chat) makes schema changes on a data table with migrations enabled as migrations, so they reach git sync and workspace merges.
+A migration is applied for real, not drafted: to try a schema out, ask the chat to put the new tables in a schema of their own, or work in a [workspace fork](../../advanced/20_workspace_forks/index.mdx) whose data table was cloned.
 
 ---
 

@@ -51,6 +51,7 @@ WHERE wm_partition(created_at) = {partition}
 // materialize ducklake://<name>/<table> [append] [key=<col>]                          # managed (default)
 // materialize ducklake://<name>/<table> key=<col> history [track=<c1,…>] [deletes=close]  # managed SCD2 history
 // materialize ducklake://<name>/<table> … on_schema_change=warn|ignore|fail|sync      # any managed form: how a schema change is handled
+// materialize [ducklake | ducklake://<name>] [append] [key=<col>] …                   # managed, table named after the script
 // materialize manual ducklake://<name>/<table>                                        # track-only escape hatch
 // materialize manual dbt://<warehouse>/<schema>/<name>                                # track-only warehouse relation, any language but dbt's own
 ```
@@ -65,6 +66,14 @@ WHERE wm_partition(created_at) = {partition}
 - **`dbt://<warehouse>/<schema>/<name>`** is a warehouse relation rather than a lake table: track-only by construction (`manual` is the only mode) and open to any language but dbt's own. See [Declaring a warehouse relation write](#declaring-a-warehouse-relation-write).
 
 A `ducklake://` target is for DuckDB SQL, managed and `manual` alike: the write engine is DuckDB's, so the annotation is rejected at deploy on any other language. From **Python or TypeScript**, use the `wmill.ducklake` helpers (`upsert_partition`, `append_partition`, `read`) which give the same managed, idempotent write from arbitrary code.
+
+### Default table name
+
+A managed target that names no table writes a table named after the script.
+`// materialize`, `// materialize ducklake`, or options alone such as `// materialize key=id` write to the `main` lake, and `// materialize ducklake://<name>` writes to the `<name>` lake.
+The table name is the last segment of the script's path, with characters other than letters, digits and `_` replaced by `_` and a leading `_` added before a leading digit: `f/shop/orders-daily` writes `ducklake://main/orders_daily`.
+Downstream `// on` annotations and reads use that name.
+`manual` targets must name their table, and so must inline flow steps, which have no script path.
 
 ## Manual materialization (track-only)
 

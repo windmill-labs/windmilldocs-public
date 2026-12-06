@@ -157,19 +157,28 @@ wmill audit get 1234
 
 ## Tokens
 
-The `wmill token` commands manage API tokens for the current user.
+The `wmill token` commands manage your own API [tokens](../../core_concepts/59_user_tokens/index.mdx).
+`update-scopes` and `delete` identify a token by its prefix, the first 10 characters shown by `wmill token list`.
 
 ```bash
-wmill token list
-wmill token create [--label <label>] [--expires-in <seconds>]
-wmill token delete <token>
+wmill token list [--json]
+wmill token create [--label <label>] [--expiration <iso8601>] [--all-workspaces] [--admin] [--superadmin] [--scope <scope>...]
+wmill token update-scopes <token_prefix> (--scope <scope>... | --clear)
+wmill token delete <token_prefix>
 ```
+
+`wmill token create` binds the token to the current workspace and leaves out your admin and superadmin rights unless you pass `--all-workspaces`, `--admin` or `--superadmin`.
+A token bound to a workspace is refused on instance-level endpoints, so pass `--all-workspaces` for a token that runs instance commands.
+
+`--scope` restricts the token to one [scope](../../core_concepts/59_user_tokens/index.mdx#scope-format), for example `jobs:run` or `scripts:read:f/folder/*`.
+Repeat it for several scopes rather than separating them with commas.
+`wmill token update-scopes` replaces all the scopes of a token with the `--scope` values given, and `--clear` removes every scope restriction instead; the token keeps its workspace binding and rights either way.
 
 ### Example
 
 ```bash
-# Create a token valid for a CI job, then delete it after use
-TOKEN=$(wmill token create --label ci --expires-in 3600)
+# Create a token for a CI job that can only run jobs, valid for one hour
+TOKEN=$(wmill token create --label ci --expiration "$(date -u -d '+1 hour' +%Y-%m-%dT%H:%M:%SZ)" --scope jobs:run)
 ...
-wmill token delete "$TOKEN"
+wmill token delete "${TOKEN:0:10}"
 ```

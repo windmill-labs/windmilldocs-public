@@ -29,7 +29,7 @@ Key features:
 - **Independent development**: Make changes without affecting the parent workspace
 - **Git integration**: Automatically creates corresponding git branches using the git sync workflow
 - **Team collaboration**: Multiple developers can work on separate forks simultaneously
-- **Data table forking**: Data tables are included in the fork, giving each fork its own isolated copy of the data
+- **Data table forking**: Data tables are included in the fork, giving each fork its own isolated copy of the data (a data table can list [tables forked without rows](../../core_concepts/11_persistent_storage/data_tables.mdx#tables-forked-without-rows))
 - **DuckLake data environments**: Pipelines that materialize [DuckLake](../../core_concepts/11_persistent_storage/ducklake.mdx) tables write to a fork-scoped namespace and read not-yet-materialized tables from the parent (see [Fork data environments for DuckLake](#fork-data-environments-for-ducklake))
 - **CLI merge**: Use `wmill workspace merge` to merge changes from a fork back to the parent workspace
 

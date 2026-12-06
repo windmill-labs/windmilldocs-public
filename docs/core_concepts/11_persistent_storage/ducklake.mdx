@@ -33,6 +33,9 @@ Go to `workspace settings` -> `Object storage (S3)` and configure a Ducklake :
 
 ![Ducklake settings](./ducklake_images/ducklake_settings.webp 'Ducklake settings')
 
+Windmill attaches lakes at catalog format 1.0 (`DUCKLAKE_VERSION '1.0'`), which workers on DuckDB 1.x can read.
+Once no worker runs DuckDB 1.x, a lake can move to format 1.1 with `DUCKLAKE_VERSION '1.1'` in its Extra args; the migration cannot be undone.
+
 ## Using Ducklake in scripts
 
 Ducklakes are referenced by their name. 'main' is the special default ducklake name, which can be omitted when referencing it.

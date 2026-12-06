@@ -80,7 +80,7 @@ wmill datatable run -s "SELECT version()" | jq '.version'
 
 ## Managing migrations
 
-The `wmill datatable migrate` commands let you version the schema of a datatable with SQL migrations. Each migration is a pair of `.up.sql` / `.down.sql` files stored under `migrations/datatable/<datatable>/` and applied in timestamp order. Applied migrations are tracked in a `_wm_migrations` table inside each datatable, so a migration is never run twice.
+The `wmill datatable migrate` commands let you version the schema of a datatable with SQL migrations. Each migration is a pair of `.up.sql` / `.down.sql` files stored under `migrations/datatable/<datatable>/` and applied in timestamp order, relative to the migrations sharing its [schema scope](../../core_concepts/11_persistent_storage/data_tables.mdx#schema-scope). Applied migrations are tracked in a `_wm_migrations` table inside each datatable, so a migration is never run twice.
 
 Migrations are ordinary [workspace files](./sync.mdx): `wmill sync pull` writes them locally, and `wmill sync push` upserts (or deletes) them on the remote workspace. You can also manage the same migrations from the UI in `workspace settings` -> `Data Tables` -> `Migrations`. See the [data tables migrations](../../core_concepts/11_persistent_storage/data_tables.mdx#migrations) documentation for the overall workflow.
 
@@ -105,17 +105,22 @@ The name may only contain letters, digits, `_` and `-`. The files are written to
 | Option              | Parameters   | Description                                |
 | ------------------- | ------------ | ------------------------------------------ |
 | `-d, --datatable`   | `datatable`  | Target datatable (default: `main`)         |
+| `-s, --schemas`     | `schemas`    | Comma-separated schemas the migration changes, written as the `-- schemas` line of the `.up.sql` file. Without it, the migration applies to the whole database and the CLI warns |
+
+The `-- schemas` line sets the migration's [schema scope](../../core_concepts/11_persistent_storage/data_tables.mdx#schema-scope): it then waits only on earlier migrations touching the same schemas, instead of on every earlier migration.
+You can also add or edit the line by hand at the top of the `.up.sql` file.
 
 #### Example
 
 ```bash
-wmill datatable migrate new add_users_table
+wmill datatable migrate new add_users_table --schemas public
 ```
 
 Then edit the generated files, for example:
 
 ```sql
 -- migrations/datatable/main/20260617120000_add_users_table.up.sql
+-- schemas public
 BEGIN;
 
 CREATE TABLE users (
@@ -145,7 +150,7 @@ List every migration of a datatable with its status, to see what `migrate up` wo
 wmill datatable migrate status [options]
 ```
 
-Each migration is shown with its timestamp, name and one of these statuses:
+Each migration is shown with its timestamp, name, the schemas it declares (`whole database` when it declares none) and one of these statuses:
 
 | Status                 | Meaning                                                                 |
 | ---------------------- | ----------------------------------------------------------------------- |
@@ -182,6 +187,7 @@ Without a `--datatable` flag, `up` targets the `main` datatable. Any migration f
 | Option              | Parameters   | Description                                |
 | ------------------- | ------------ | ------------------------------------------ |
 | `-d, --datatable`   | `datatable`  | Target datatable (default: `main`)         |
+| `--schema`          | `schema`     | Apply only the pending migrations whose `-- schemas` line declares this schema. Whole-database migrations are skipped, and the run is refused if an earlier migration on an overlapping scope is still pending |
 
 #### Examples
 
@@ -195,6 +201,12 @@ wmill datatable migrate up
 
 ```bash
 wmill datatable migrate up -d analytics
+```
+
+3. Apply only the pending migrations on the `sales` schema:
+
+```bash
+wmill datatable migrate up --schema sales
 ```
 
 ### Rolling back migrations

@@ -179,7 +179,8 @@ export async function main(items: { price: number; qty: number }[]) {
 ```
 
 The script then has no network access at execution time, including to the Windmill API: [`windmill-client`](../../../advanced/2_clients/ts_client.mdx) calls fail and the `WM_TOKEN` [environment variable](../../../core_concepts/47_environment_variables/index.mdx) is not set.
-The annotation only applies to the native runtime, and to execution only: relative imports and npm packages are still fetched when the script is bundled.
+The annotation applies to execution only: relative imports and npm packages are still fetched when the script is bundled.
+On non-native TypeScript (Bun), Python, Bash and R scripts, `no_network` instead requires the script to run [sandboxed in nsjail](../../../advanced/27_security_isolation/index.mdx#no-network-annotation).
 
 Replace the `<jsonplaceholder>` URL with the API endpoint of your choice and customize the headers object according to your fetch requirements.
 
