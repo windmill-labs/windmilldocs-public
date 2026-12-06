@@ -70,6 +70,7 @@ Here are the delays between each attempts:
 ## Continue on error with error as step's return
 
 When enabled, the flow will continue to the next step after going through all the retries (if any) even if this step fails. This enables to process the error in a [branch one](./13_flow_branches.md) for instance.
+The flow can then end as a success, but its run page flags the failed steps, including those inside loops and branches, and links each to its failed job.
 
 By default, each step is set to "Stop on error and propagate error up".
 

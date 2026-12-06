@@ -553,6 +553,7 @@ You can generate this from the [Custom HTTP routes](/docs/triggers/http_routing#
 Connect your Windmill workspace to an external service to sync or get notified about any change.
 
 From workspace settings, go to the "Webhooks" tab and fill an URL under "URL to send requests to".
+Only workspace admins can configure it, and it is not available on the multi-tenant [cloud](/pricing).
 
 ![Workspace Webhook](./workspace_webhook.webp 'Workspace Webhook')
 
@@ -569,6 +570,11 @@ The following event types are sent to the workspace webhook:
 | `CreateFolder`, `UpdateFolder`, `DeleteFolder` | Folder lifecycle events |
 | `TokenExpiringSoon` | An API token is expiring within 7 days |
 | `TokenExpired` | An API token has expired and been deleted |
+
+Each event's name is the `type` field of the payload.
+To send only some of them, choose "Selected events" under "Events to send".
+The selection is stored as `webhook_events` in the workspace settings (`null` sends every event), so it can also be synced in `settings.yaml` with the [CLI](../../advanced/3_cli/wmill-yaml-reference.mdx#includesettings), or set with the `events` field of the `edit_webhook` API endpoint.
+That endpoint also sets the URL and clears it when `webhook` is left out of the body.
 
 ## Instance events webhook
 

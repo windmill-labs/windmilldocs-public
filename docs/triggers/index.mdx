@@ -1,5 +1,5 @@
 ---
-description: How do I trigger scripts and flows in Windmill? Use schedules, webhooks, emails, HTTP routes, websockets, Kafka, Postgres, NATS, SQS, MQTT, GCP, Azure Event Grid and more.
+description: How do I trigger scripts and flows in Windmill? Use schedules, webhooks, emails, HTTP routes, websockets, Kafka, Postgres, NATS, SQS, MQTT, GCP, Azure Event Grid, AMQP and more.
 ---
 
 import DocCard from '@site/src/components/DocCard';
@@ -33,6 +33,7 @@ Triggers from external events:
 - [MQTT triggers](#mqtt-triggers)
 - [GCP triggers](#gcp-triggers)
 - [Azure Event Grid triggers](#azure-event-grid-triggers)
+- [AMQP triggers](#amqp-triggers)
 - [Integration triggers](#native-triggers) (GitHub, Nextcloud, Google Drive, Google Calendar)
 - [Scheduled polls](#scheduled-polls-scheduling--trigger-scripts)
 
@@ -394,6 +395,19 @@ Windmill can subscribe to Azure Event Grid topics, system topics, domains and Ev
   />
 </div>
 
+
+### AMQP triggers
+
+Windmill can connect to an AMQP 0-9-1 broker such as RabbitMQ, consume messages from a queue, and trigger scripts or flows for each message.
+Preprocessors can transform the message data before it reaches your script or flow.
+
+<div className="grid grid-cols-2 gap-6 mb-4">
+  <DocCard
+    title="AMQP triggers"
+    description="Trigger scripts and flows from RabbitMQ (AMQP) messages."
+    href="/docs/triggers/amqp_triggers"
+  />
+</div>
 
 ### Integration triggers {#native-triggers}
 
