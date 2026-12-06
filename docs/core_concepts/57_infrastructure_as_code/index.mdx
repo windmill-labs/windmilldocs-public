@@ -432,6 +432,9 @@ This dumps the current global settings and worker configs as YAML via the API.
 | `uv_exclude_newer` | int | Only resolve Python packages published at least this many seconds ago |
 | `bun_install_min_release_age` | int | Only install npm packages with Bun once published at least this many seconds ago |
 | `custom_tags` | list | Custom worker tags |
+| `dev_workspace_isolation` | bool | Run dev workspace and fork jobs on their own worker groups, see [dev workspace isolation](../9_worker_groups/index.mdx#dev-workspace-isolation) |
+| `dev_workspace_isolation_skip_non_dev_forks` | bool | Don't isolate forks of non-dev workspaces |
+| `dev_workspace_tag_suffix` | string | Suffix of dev workspace and fork job tags (default `-dev`) |
 | `critical_error_channels` | list | Alert channels (email, Slack, Teams) |
 | `indexer_settings` | object | Full-text search indexer config |
 | `hub_api_secret` | string / ref | Hub API secret |
@@ -460,6 +463,7 @@ Keys are worker group names (e.g. `default`, `native`, `gpu`).
 | `autoscaling` | object | Autoscaling config (`enabled`, `min_workers`, `max_workers`, `integration`) |
 | `paused` | bool | [Pause the worker group](../9_worker_groups/index.mdx#pause-a-worker-group): its workers stop pulling jobs and keep running |
 | `fairness_reserve` | bool | Make the group a [fairness reserve](../9_worker_groups/index.mdx#fairness-reserve) ([Enterprise Edition](/pricing)) |
+| `serves_dev_workspaces` | bool | The group runs only [dev workspace and fork jobs](../9_worker_groups/index.mdx#dev-workspace-isolation), listening to its tags with the dev suffix |
 | `object_store_cache_config` | object | Object storage this group caches dependencies in, instead of the instance one ([Enterprise Edition](/pricing)). Same shape as the instance object storage settings, see [dependency cache object storage](../9_worker_groups/index.mdx#dependency-cache-object-storage) |
 
 ## Workspace content with the CLI

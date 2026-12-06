@@ -23,7 +23,7 @@ A dev workspace is a special kind of fork. Compared to an ordinary fork:
 - **Persistent**: it is the team's standing editable environment, not a short-lived branch you create, merge, and delete.
 - **No `wm-fork-` prefix**: a dev workspace keeps a plain, git-branch-safe workspace ID that you choose, instead of the auto-generated `wm-fork-` ID. An ordinary fork is still prefixed.
 - **One per workspace, chainable**: a workspace has at most one active dev workspace, but a dev workspace can itself be paired with one - see [chained dev workspaces](#chained-dev-workspaces).
-- **Its own job tags**: because its id is one you chose, `$workspace` in a [job tag](../../core_concepts/9_worker_groups/index.mdx#dynamic-tag) resolves to the dev workspace itself, so it can have its own workers. An ordinary fork resolves to its nearest named ancestor instead.
+- **Its own job tags**: because its id is one you chose, `$workspace` in a [job tag](../../core_concepts/9_worker_groups/index.mdx#dynamic-tag) resolves to the dev workspace itself, so it can have its own workers. An ordinary fork resolves to its nearest named ancestor instead. With [dev workspace isolation](../../core_concepts/9_worker_groups/index.mdx#dev-workspace-isolation) on, the jobs of dev workspaces and forks run only on the worker groups serving them.
 - **Identified as dev**: dev workspaces show a badge carrying their [environment label](#environment-labels), sort ahead of ordinary forks in the workspace menu, auto-expand under their prod workspace, and are labelled "\<Label\> workspace of \<prod\>".
 
 Promotion is reviewed, never automatic: through the [Compare & Deploy](#promoting-changes-to-prod) flow, or as per-item pull requests with [Promote to prod via Git](#promote-to-prod-via-git). Auto-sync from dev to prod is not available.
@@ -65,6 +65,8 @@ In the fork form:
    - **Block direct edits (deploy via the dev workspace)**
    - **Prevent forking**
 5. Optionally enable **Copy members** to copy the source workspace's members (and their roles, including service-account type) into the dev workspace, so the whole team can work in it. This is only offered when creating a dev workspace, not when attaching an existing one. With it off, the dev workspace still starts with the parent's admins and developers if the parent has [Add admins and developers to new forks](../20_workspace_forks/index.mdx#add-admins-and-developers-to-new-forks) enabled.
+
+A new dev workspace starts with copies of the source workspace's resources and variables, credentials included: point them at staging before developers use it. [Attaching](#pairing-an-existing-workspace-as-dev) an existing workspace copies nothing.
 
 {/* TODO: screenshot of the fork creation form with the "Persistent dev workspace" toggle, "Protect <root>" sub-card, Workspace ID field, and "Copy members" toggle. */}
 

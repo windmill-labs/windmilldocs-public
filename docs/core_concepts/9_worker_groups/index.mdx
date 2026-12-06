@@ -372,6 +372,21 @@ On the [Enterprise Edition](/pricing), a worker group can be a fairness reserve:
 Give the group the same [tags](#set-tags-to-assign-specific-queues) as the shared pool it backs up, then enable "Fairness reserve" in its config, or set `fairness_reserve: true` in the [instance config](../57_infrastructure_as_code/index.mdx#worker-group-config-fields).
 [Agent workers](../28_agent_workers/index.mdx) cannot be a fairness reserve.
 
+## Dev workspace isolation
+
+Dev workspace isolation runs every job of [dev workspaces](../../advanced/26_dev_workspaces/index.mdx) and [workspace forks](../../advanced/20_workspace_forks/index.mdx), where unreviewed code runs, on worker groups of their own, never on the workers of your root workspaces.
+It is an [Enterprise Edition](/pricing) feature, turned on from the **Dev workspace isolation** section of the Workers page.
+
+A workspace counts as dev when it has a parent workspace or its id starts with `wm-fork-`, so a fork whose parent was deleted stays isolated.
+While isolation is on, the tag of each of its jobs, once every other tag rule has resolved it, gets a suffix (`-dev` by default, changed under **Advanced**): `python3` runs as `python3-dev`, `gpu` as `gpu-dev`, `flow` as `flow-dev`.
+[Dedicated workers](#dedicated-workers--high-throughput) keep their own tags.
+
+To serve these jobs, enable **Serves dev workspaces and forks** in a worker group's config (`serves_dev_workspaces` in the [instance config](../57_infrastructure_as_code/index.mdx#worker-group-config-fields)).
+The group then listens to each of its tags with the suffix, and no longer to the tags themselves.
+Isolation fails closed: a job whose suffixed tag no live worker listens to stays queued, and never falls back to the unsuffixed tag.
+
+The **Don't isolate forks of non-dev workspaces** option leaves out forks with no dev workspace above them, such as a fork of a production workspace, which then run on that workspace's workers.
+
 ## Python runtime settings
 
 Configure Python-specific settings at the worker group level.
