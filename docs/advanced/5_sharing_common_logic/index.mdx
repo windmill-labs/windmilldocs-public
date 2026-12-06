@@ -1,12 +1,12 @@
 ---
-description: How do I share common logic between scripts using relative imports in Windmill?
+description: How do I share common logic between scripts in Windmill? Use relative imports in Python and TypeScript, and source() in R.
 ---
 
 import DocCard from '@site/src/components/DocCard';
 
 # Sharing common logic
 
-It is common to want to share common logic between your scripts. This can be done easily using relative imports in both [Python](../../getting_started/0_scripts_quickstart/2_python_quickstart/index.mdx) and [TypeScript](../../getting_started/0_scripts_quickstart/1_typescript_quickstart/index.mdx).
+It is common to want to share common logic between your scripts. This can be done easily using relative imports in [Python](../../getting_started/0_scripts_quickstart/2_python_quickstart/index.mdx) and [TypeScript](../../getting_started/0_scripts_quickstart/1_typescript_quickstart/index.mdx), and with [`source()`](#r-source-for-sharing-common-logic) in [R](../../getting_started/0_scripts_quickstart/15_rlang_quickstart/index.mdx).
 
 Note that in both the webeditor and with the [CLI](../3_cli/index.mdx), your scripts do not necessarily need to have a main function. If they don't, they are assumed to be shared logic and not runnable scripts.
 
@@ -131,6 +131,26 @@ Windmill CLI, it is done automatically on `wmill sync push` for any script that 
 		href="/docs/core_concepts/codebases_and_bundles"
 	/>
 </div>
+
+## R source() for sharing common logic
+
+R scripts can `source()` other R scripts of the workspace by path, absolute (`/f/...`, `/u/...`) or relative to the script (`./...`, `../...`), with or without the `.r` extension:
+
+```r
+source("./helpers")          # f/my_folder/helpers
+source("/f/shared/consts")
+
+main <- function(x) {
+  clean(x)                   # defined in f/my_folder/helpers
+}
+```
+
+The sourced script is its latest deployed version, read with the permissions of the job, and the packages it loads with `library()` are added to the lockfile of the script that sources it.
+In a flow, an inline step resolves relative paths from the flow's path: in flow `f/team/pipeline`, `./helpers` is `f/team/pipeline/helpers`.
+Only string literals are resolved.
+A `/f/` or `/u/` path that names no script the job can read fails the job, while a `./` or `../` path that names no script is left to R, so you can still source a file an earlier flow step wrote.
+
+Keep `main` out of the scripts you source: the last definition of `main` is the one that runs.
 
 ## Bash logic sharing
 

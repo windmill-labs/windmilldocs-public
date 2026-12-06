@@ -286,7 +286,7 @@ You can also choose to [run the script from the CLI](../../../advanced/3_cli/ind
 
 ## Dependencies management
 
-R dependencies are automatically detected from `library()` and `require()` calls in your script. Windmill resolves package versions from CRAN:
+R dependencies are automatically detected from `library()` and `require()` calls in your script. Windmill resolves package versions from CRAN, or from the mirror set in the [CRAN repository URL](../../../advanced/18_instance_settings/index.mdx#cran-repository-url) instance setting:
 
 ```r
 library(httr)
@@ -316,6 +316,61 @@ Windmill will automatically:
 - Install packages to a shared cache directory
 - Cache dependencies for faster execution
 
+### Pinning package versions
+
+To hold a package at an exact version, add a `# pin: package@version` comment, on its `library()` line or on a line of its own.
+A pin also applies to a package the script only uses through another package, and to `jsonlite`:
+
+```r
+library(xgboost) # pin: xgboost@1.7.8.1
+# pin: Matrix@1.6-5
+# pin: jsonlite@1.8.8
+
+main <- function() {
+  # Your code here
+}
+```
+
+If a pinned version cannot be installed, the job fails instead of running with another version.
+
+### Workspace lockfile
+
+To run several scripts with the same validated package versions, a workspace admin can add an `renv.lock` to the [workspace dependencies](../../../core_concepts/55_workspace_dependencies/index.mdx), and a script references it with `# renv_lock: <name>`:
+
+```r
+# renv_lock: scoring
+
+library(xgboost)
+
+main <- function() {
+  # Your code here
+}
+```
+
+The script then runs with exactly the lock's versions, never resolved again, and is relocked when the workspace lock changes.
+A package the code uses that the lock does not cover is reported in the job logs, and fails the job unless the worker's R installation already has it.
+The workspace's default `renv.lock`, if any, applies to R scripts that name none, and `# renv_lock:` with no name opts out of it.
+
+### R version
+
+A worker runs R scripts with the R at its `RSCRIPT_PATH` [environment variable](../../../core_concepts/47_environment_variables/index.mdx).
+To run a script on another R, for example R 3.x to load models saved under it, point `RSCRIPT_PATH` to that R on the workers of a [worker group](../../../core_concepts/9_worker_groups/index.mdx) and give the script that group's [worker tag](../../../core_concepts/9_worker_groups/index.mdx#how-to-assign-a-custom-worker-group-to-a-script-or-flow).
+
+A `#r:` annotation takes a version prefix (`3`, `3.6` or `3.6.2`) and makes the script fail at once on a worker whose R does not match.
+It does not pick a worker or install R:
+
+```r
+#r: 3.6
+library(xgboost) # pin: xgboost@0.90.0.2
+
+main <- function() {
+  # Your code here
+}
+```
+
+The script's lock is resolved on its worker tag too, unless an [Enterprise Edition](/pricing) [dependency job tag](../../../core_concepts/9_worker_groups/index.mdx#dependency-job-tag) sends it to another worker group, where a lock resolved under another R can hold versions the requested R cannot install.
+On an old R, [pin](#pinning-package-versions) the versions the script needs, since the latest version of a package may no longer support it.
+
 ### Verbose mode
 
 By default, renv output is suppressed during package installation. To enable verbose output for debugging, add a `#verbose` annotation at the top of your script:
@@ -342,6 +397,7 @@ This script is a minimal working example, but there's a few more steps that can 
 - Pass [variables and secrets](../../../core_concepts/2_variables_and_secrets/index.mdx)
   to a script.
 - Connect to [resources](../../../core_concepts/3_resources_and_types/index.mdx).
+- Reuse code from other R scripts of the workspace with [`source()`](../../../advanced/5_sharing_common_logic/index.mdx#r-source-for-sharing-common-logic).
 - [Trigger that script](../../../triggers/index.mdx) in many ways.
 - Compose scripts in [Flows](../../../flows/1_flow_editor.mdx), [low-code apps](../../../apps/0_app_editor/index.mdx) or [full-code apps](../../../full_code_apps/index.mdx).
 - You can [share your scripts](../../../misc/1_share_on_hub/index.md) with the community on [Windmill Hub](https://hub.windmill.dev). Once

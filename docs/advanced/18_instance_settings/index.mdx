@@ -413,7 +413,7 @@ It can be turned on only once trusted proxies are named explicitly, none coverin
 
 ## Registries
 
-Add private registries for [UV](https://pypi.org/), [Bun](https://bun.sh/), [npm](https://www.npmjs.com/), [Nuget](https://www.nuget.org/), [PowerShell](https://learn.microsoft.com/en-us/azure/devops/artifacts/tutorials/private-powershell-library), [Maven/Java](../../getting_started/0_scripts_quickstart/13_java_quickstart/index.mdx#private-maven-registries), and [Cargo/Rust](../../getting_started/0_scripts_quickstart/9_rust_quickstart/index.mdx).
+Add private registries for [UV](https://pypi.org/), [Bun](https://bun.sh/), [npm](https://www.npmjs.com/), [Nuget](https://www.nuget.org/), [PowerShell](https://learn.microsoft.com/en-us/azure/devops/artifacts/tutorials/private-powershell-library), [Maven/Java](../../getting_started/0_scripts_quickstart/13_java_quickstart/index.mdx#private-maven-registries), [CRAN/R](../../getting_started/0_scripts_quickstart/15_rlang_quickstart/index.mdx), and [Cargo/Rust](../../getting_started/0_scripts_quickstart/9_rust_quickstart/index.mdx).
 
 These settings are only available on [Enterprise Edition](/pricing).
 
@@ -460,6 +460,11 @@ Provide the full content of a standard [`.npmrc`](https://docs.npmjs.com/cli/v10
 ### Maven `settings.xml`
 
 Provide the full content of a Maven `settings.xml` file. Windmill writes it to `{JAVA_HOME}/.m2/settings.xml` so Coursier can use your configured servers, mirrors, and repository URLs when resolving [Java](../../getting_started/0_scripts_quickstart/13_java_quickstart/index.mdx) dependencies. Clearing the setting removes the file.
+
+### CRAN repository URL
+
+CRAN mirror that [R](../../getting_started/0_scripts_quickstart/15_rlang_quickstart/index.mdx) scripts resolve and install packages from instead of `https://cloud.r-project.org`, for example a Nexus or Posit Package Manager proxy on an air-gapped instance.
+It can also be set with the `CRAN_REPO_URL` environment variable.
 
 ### Cargo registries
 

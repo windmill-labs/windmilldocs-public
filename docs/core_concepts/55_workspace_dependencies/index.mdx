@@ -24,9 +24,11 @@ Locally all dependency files are stored under `/dependencies` in your workspace:
 ├── ml.requirements.in          # Named Python dependencies
 ├── api.package.json            # Named TypeScript dependencies  
 ├── web.composer.json           # Named PHP dependencies
+├── scoring.renv.lock           # Named R lockfile
 ├── requirements.in             # Python default (requirements mode)
 ├── extra.requirements.in       # Python default (extra mode)
-└── package.json                # TypeScript default
+├── package.json                # TypeScript default
+└── renv.lock                   # R default
 ```
 
 **Naming rules**:
@@ -85,8 +87,11 @@ Use `default` token to include unnamed default files:
 | PHP      | `// (extra_)composer_json:` | ❌ | ✅ | one external or less | ❌ |
 | Go       | `// (extra_)go_mod:` | ❌ | ❌ | ❌ | ❌ |
 | PowerShell | `# (extra_)psd1:` | ❌ | ❌ | ❌ | ❌ |
+| R | `# renv_lock:` | ❌ | ✅ | one external or less | ❌ |
 
 Note: Go support not yet available. Extra requirements mode (`#extra_requirements:`, etc.) is planned for future releases.
+
+For R, the dependency file is a complete `renv.lock`: scripts using it run with exactly its package versions, never resolved again (see [Workspace lockfile](../../getting_started/0_scripts_quickstart/15_rlang_quickstart/index.mdx#workspace-lockfile)).
 
 ## Setting up workspace dependencies
 
