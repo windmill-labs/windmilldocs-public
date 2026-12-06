@@ -602,6 +602,20 @@ These variables set the resource attributes that every trace, log and metric car
 | `OTEL_JOB_LOGS` | Set to `true` or `1` to also send job log lines that start with `OTEL: ` as OpenTelemetry log records, without the prefix. Requires logs export. |
 | `OTEL_TRACES_RETENTION_SECS` | How long, in seconds, the spans captured by [HTTP request tracing](../../../advanced/18_instance_settings/index.mdx#http-tracing) are kept, when the retention is not set in the instance settings. Defaults to one week. |
 
+### Audit logs export
+
+A second logs exporter that sends [audit logs](../../../core_concepts/14_audit_logs/index.mdx#a-dedicated-audit-logs-exporter) only, to its own endpoint, apart from the signals above.
+Each variable has a matching field in the OTEL/Prom instance settings, which takes precedence.
+
+| Variable | Description |
+|---|---|
+| `OTEL_AUDIT_LOGS_ENABLED` | Set to `true` to turn the audit logs exporter on. |
+| `OTEL_AUDIT_LOGS_ENDPOINT` | Collector URL for the audit logs export. With `http/protobuf`, Windmill appends `/v1/logs`. |
+| `OTEL_AUDIT_LOGS_HEADERS` | Comma-separated `key=value` headers sent with the audit logs export, for example an API key. |
+| `OTEL_AUDIT_LOGS_PROTOCOL` | `grpc` (default) or `http/protobuf`. |
+| `OTEL_AUDIT_LOGS_WORKSPACES` | Comma-separated workspace IDs whose audit logs are exported. Empty exports every workspace; instance-level entries are always exported. |
+| `OTEL_LOGS_EXCLUDE_AUDIT` | Set to `true` to leave audit events out of the main logs export, for when the audit logs export carries them. |
+
 ## Sending to Datadog
 
 Windmill can export directly to [Datadog's OTLP intake](https://docs.datadoghq.com/opentelemetry/setup/otlp_ingest/), without a Datadog Agent or collector in between.

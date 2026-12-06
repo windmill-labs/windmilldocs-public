@@ -729,6 +729,11 @@ The transport protocol can also be selected from a dropdown: **grpc** (default, 
 
 More options, such as the service name, the environment, extra resource attributes and the metrics temporality, are set with [environment variables](../../misc/9_guides/otel/index.mdx#environment-variables).
 
+### Audit logs export
+
+A second logs exporter that sends [audit logs](../../core_concepts/14_audit_logs/index.mdx) only, to its own endpoint, so audit events can go to a separate collector from the service logs (for example a SIEM or long-term store).
+Like the other OTEL exports, it is an [Enterprise Edition](/pricing) feature; see [a dedicated audit logs exporter](../../core_concepts/14_audit_logs/index.mdx#a-dedicated-audit-logs-exporter) for how it works.
+
 ### HTTP tracing
 
 HTTP tracing captures HTTP/HTTPS requests made by job scripts as observability spans within the job details UI. Traces are stored and correlated with the job, displaying method, URL, status code, and timing information.

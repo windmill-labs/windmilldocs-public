@@ -135,6 +135,17 @@ Settings and worker group configs applied by [`windmill sync-config` or the Kube
 When audit events are [exported through OpenTelemetry](#exporting-audit-events-through-opentelemetry), these come from the sync process itself, under the service name `windmill-sync-config` or `windmill-operator`.
 Settings written by Windmill itself are not recorded.
 
+### A dedicated audit logs exporter
+
+A second logs exporter can send audit events only, to its own endpoint, so they go straight to a long-term store or SIEM while the service logs keep going to your main collector, with no `kind=audit` filter on the collector in between.
+The records and their attributes are the same as above.
+
+Turn it on with the Export audit logs toggle in the [OpenTelemetry instance settings](../../advanced/18_instance_settings/index.mdx#audit-logs-export), or with the [`OTEL_AUDIT_LOGS_*` environment variables](../../misc/9_guides/otel/index.mdx#audit-logs-export).
+When the main logs export is also on, enable the Leave audit logs out of the logs export toggle so it does not carry audit events too.
+
+Unlike the main logs export, this exporter sends audit events at `INFO` whatever `RUST_LOG` is set to, so the `windmill:audit=info` directive above is not needed for it.
+It exports every workspace by default; restrict it to a list of workspaces in the settings, and instance-level entries (the `global` workspace, such as logins and settings changes) are still always exported.
+
 ## SCIM and SSO operations
 
 Changes Windmill makes on behalf of your [identity provider](../../advanced/28_saml_and_scim/index.mdx) are recorded under the "Instance" scope and attributed to a system user rather than to the person who triggered them, so an audit reader can tell which channel moved a user.
