@@ -1,5 +1,5 @@
 ---
-description: How do I render script and flow results as tables, images, HTML, maps, and other rich formats in Windmill?
+description: How do I render script and flow results as tables, charts, images, HTML, maps, and other rich formats in Windmill?
 ---
 
 import DocCard from '@site/src/components/DocCard';
@@ -8,7 +8,7 @@ import DocCard from '@site/src/components/DocCard';
 
 Windmill processes some outputs (from scripts or flows) intelligently to provide rich display rendering, allowing you to customize the display format of your results.
 
-By default, all results are displayed in a JSON format. However, some formats are recognised automatically ([Rich Table Display](#rich-table-display)), while others can be forced through your code. By leveraging specific keys, you can display images, files, tables, HTML, JSON, and more.
+By default, all results are displayed in a JSON format. However, some formats are recognised automatically ([Rich Table Display](#rich-table-display)), while others can be forced through your code. By leveraging specific keys, you can display images, files, tables, charts, HTML, JSON, and more.
 
 If the result is an object/dict with a single key (except for `resume`, which needs 3), you can leverage the following rich results:
 
@@ -17,6 +17,7 @@ If the result is an object/dict with a single key (except for `resume`, which ne
 | [table-col](#table-column)        | Render the value as a column-wise table.                     | `return { "table-col": { "foo": [42, 8], "bar": [38, 12] } }`                                                        |
 | [table-row](#table-row)        | Render the value as a row-wise table.                        | `return { "table-row": [ [ "foo", "bar" ], [ 42, 38 ], [ 8, 12 ] ] }`                                                |
 | [table-row-object](#table-row-object) | Render the value as a row-wise table but where each row is an object. | `return { "table-row-object": [ { "foo": 42, "bar": 38 }, { "foo": 8, "bar": 12 } ] }` or  `return { "table-row-object": [ ["foo", "bar" ], { "foo": 42, "bar": 38 }, { "foo": 8, "bar": 12 } ] }` |
+| [chart](#chart)            | Render the value as a bar, line, pie or scatter chart.       | `return { "chart": { "type": "bar", "data": [ { "day": "Mon", "runs": 42 }, { "day": "Tue", "runs": 51 } ], "x": "day", "y": "runs" } }` |
 | [s3](#s3)               | Render S3 files as a downloadable file and a bucket explorer, when Windmill is [connected to a S3 storage](../38_object_storage_in_windmill/index.mdx#workspace-object-storage).                                  | `return { "s3": "path_to_file"}`           |
 | [html](#html)             | Render the value as HTML.                                    | `return { "html": "<div>...</div>" }`                                                                                |
 | [markdown](#markdown)         | Render the value as Markdown.                                | `return { "markdown": "## Hello World\nNice to meet you" }` or `return { "md": "## Hello World\nNice to meet you" }`                                     |
@@ -186,6 +187,45 @@ return [ ["foo", "bar" ], { "foo": 42, "bar": 38 }, { "foo": 8, "bar": 12 } ]
 ```
 
 ![Rich display Table Row Object 2](./table-row-object-2.webp "Table Row Object 2")
+
+## Chart
+
+The `chart` key draws the value as a bar, line, pie or scatter chart on run pages, in the script and flow editors and in [app](../../apps/0_app_editor/index.mdx) result displays.
+
+```ts
+export async function main() {
+  return {
+    chart: {
+      type: "bar",
+      title: "Runs per day",
+      data: [
+        { day: "2026-11-10", success: 42, failure: 3 },
+        { day: "2026-11-11", success: 51, failure: 1 }
+      ],
+      x: "day",
+      y: ["success", "failure"],
+      stacked: true
+    }
+  }
+}
+```
+
+| Field | Required | Description |
+| ----- | -------- | ----------- |
+| `type` | Yes | `bar` or `line` for categories or time, `pie` for parts of a whole, `scatter` for two numeric columns. |
+| `data` | Yes | The rows to plot, as objects mapping column names to values (1 to 5,000 rows). |
+| `x` | Yes | The column holding each row's category, label or date. For `scatter`, a numeric column. |
+| `y` | Yes | The numeric column, or a list of up to 8 columns, to plot as one series each. A pie takes exactly one. |
+| `title` | No | Title shown above the chart. |
+| `stacked` | No | `bar` and `line`: stack the series. |
+| `horizontal` | No | `bar`: draw the bars horizontally. |
+| `x_label`, `y_label` | No | Axis labels. |
+
+`x` and every `y` must be columns of `data`, and `y` columns must hold numbers.
+A `chart` value that does not match this format, or that has extra fields, is shown as JSON instead of a chart.
+A pie with more than 8 slices keeps the 7 largest and groups the rest into "Other", so prefer a bar chart for many categories.
+
+To show a chart together with the table of its values, wrap both in [render_all](#render-all).
 
 ## S3
 

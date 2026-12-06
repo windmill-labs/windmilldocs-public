@@ -316,6 +316,12 @@ Once your MCP server is connected with Build and run, in Claude you could type:
 
 Claude will read the guidance for writing scripts, write the script as your draft, test-run it, and deploy it, returning links to the run and to the deployed script.
 
+## Example: Solving a task with code
+
+A question such as "Which of our open GitHub issues have had no reply in a week?" can be answered with code run as a preview.
+Claude first looks for a script in the workspace that does this; otherwise it writes one, runs it as a preview job with your [resources](../3_resources_and_types/index.mdx), answers from the result, and offers to save the script as your draft.
+Running code that is not deployed needs [Build and run](#access-levels) access.
+
 ## Example: Running a flow and checking its status
 
 You can also trigger [flows](../../flows/1_flow_editor.mdx) and follow their runs:

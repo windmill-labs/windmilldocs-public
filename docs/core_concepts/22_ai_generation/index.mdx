@@ -42,13 +42,15 @@ The chat can assist you with:
 - **Review and deploy changes**: Once the AI has edited items, ask it to review the changes and it opens the [Compare & Deploy](../../advanced/20_workspace_forks/index.mdx#merge-workspaces-from-the-ui-merge-ui) page with exactly those items preselected, ready to deploy.
 - **Provide documentation links**: When you need more detailed information, the AI will direct you to relevant sections of this documentation for deeper learning.
 - **Fetch API information**: The AI can retrieve and explain relevant API details to help you understand what data and options are available for your use case. 
-- **Fill script and flow inputs**: Speed up your workflow by letting the AI automatically populate form fields for scripts and flows based on context and your requirements.
-- **Custom form filling instructions**: You can provide specific instructions to the AI on how to fill out forms in script and flow settings, making it adapt to your particular workflow needs.
+- **Fill script and flow inputs**: Let the AI choose the inputs of a script or flow from context and your requirements, guided by its optional [AI prompt](#ai-prompt).
 - **Inspect database schemas**: Ask about the tables and columns of a database [resource](../3_resources_and_types/index.mdx) (PostgreSQL, MySQL, MS SQL Server, Snowflake or BigQuery) by referencing its resource path. The AI fetches the schema with a `get_db_schema` tool, and calls it automatically before writing SQL queries against a database resource instead of guessing your schema. This tool is also available in [AI sessions](../69_ai_sessions/index.mdx).
 
 This makes Windmill more accessible by providing contextual help exactly when and where you need it, whether you're learning the platform or looking for quick assistance during development.
 
 When the AI includes a [Mermaid](https://mermaid.js.org/) diagram in its response, the chat renders it directly in the conversation. Rendered diagrams have a copy button in their top-right corner to copy the raw Mermaid source, just like regular code blocks.
+
+The AI can also answer with bar, line, pie and scatter charts and with sortable tables, in the same [chart](../19_rich_display_rendering/index.mdx#chart) and [table](../19_rich_display_rendering/index.mdx#tables) formats a script result uses.
+If it writes one the chat cannot render, the chat shows its source and the validation error instead.
 
 When writing scripts or raw apps from the chat, the AI can search the npm registry for packages with a `search_npm_packages` tool. It fetches each package's documentation and TypeScript type definitions, so you can ask it to find and use an npm package even without a script editor or app open, and it will link the package docs in its answer.
 
@@ -98,7 +100,12 @@ The selected [model](#models) must support image input. If it doesn't, Windmill 
 
 ### Web search
 
-With an OpenAI or Anthropic provider, the AI chat can use the provider's native web search tool to look up current information. It is enabled by default and can be turned off per provider with the "Enable native web search" toggle in the "Windmill AI" tab of the workspace settings. Web search is available in all chat modes.
+With an OpenAI or Anthropic provider, or with DeepSeek's `deepseek-v4-pro` model, the AI chat can use the provider's native web search tool to look up current information. It is enabled by default and can be turned off per provider with the "Enable native web search" toggle in the "Windmill AI" tab of the workspace settings. Web search is available in all chat modes.
+
+For other models, or when native web search is turned off, a workspace admin can pick a search API in the "Web search" setting of the same tab (Exa, Tavily, Linkup or DeepSeek) along with a [resource](../3_resources_and_types/index.mdx) holding its API key; DeepSeek uses the same `deepseek` resource as the DeepSeek AI provider.
+The search API fetches the pages from its own servers, not from your Windmill instance.
+Members need no access to that resource, but a [token restricted with scopes](../59_user_tokens/index.mdx#token-scopes) needs `resources:read:<path>` on it.
+This search is only offered in the AI chat, not to [MCP](../51_mcp/index.mdx) clients or [AI agent](../54_ai_agents/index.mdx) steps.
 
 When the AI searches the web, the tool card in the chat shows the search query as it is typed, then expands with the list of consulted sources (favicon, page title and link) as each search completes, while the model continues its answer. Sources are kept with the conversation history.
 
@@ -111,6 +118,14 @@ The levels offered, and whether reasoning can be turned off, depend on the model
 When a model streams its reasoning, the chat shows it in an expandable "Thinking" block above the reply.
 
 OpenAI only returns reasoning summaries to organizations that have completed [organization verification](https://help.openai.com/en/articles/10910291-api-organization-verification). Without it, the model still reasons and answers normally, but its thinking stays hidden. To show it, verify your organization in the OpenAI platform settings, then reload the page.
+
+### Folder instructions
+
+An `ai_instruction` [resource](../3_resources_and_types/index.mdx) holds markdown instructions the AI chat follows for every item under the [folder](../8_groups_and_folders/index.mdx#folders) it is saved in, like an `AGENTS.md`: one at `f/billing/AGENTS` covers `f/billing/`, and one at `f/billing/eu/AGENTS` adds rules for that subfolder.
+They are listed and edited in the Instructions section of the [assistant settings](../69_ai_sessions/index.mdx#instructions), and each is capped at 32 KiB.
+On a conflict, a nested folder wins over its parent, a folder over the workspace instructions, and both over your own.
+Only users who can read the resource get them, so anyone with write access to a folder can steer the AI chat of its readers.
+They apply to the global chat and [AI sessions](../69_ai_sessions/index.mdx), not to the in-editor chats of scripts, flows and apps.
 
 ## Windmill AI for scripts
 
@@ -137,7 +152,7 @@ Key features:
 ### Code completion
 
 The script editor includes code autocomplete that provides real-time suggestions as you type. 
-Currently, this feature requires [Mistral Codestral](https://mistral.ai/news/codestral), which excels at code completion thanks to their specialized [FIM (Fill-in-Middle)](https://docs.mistral.ai/capabilities/code_generation/#fill-in-the-middle-endpoint) endpoint.
+Currently, this feature requires [Mistral Codestral](https://mistral.ai/news/codestral), which excels at code completion thanks to their specialized [FIM (Fill-in-Middle)](https://docs.mistral.ai/api/endpoint/fim) endpoint.
 
 The autocomplete feature can be enabled globally in the workspace settings. Individual users can then toggle it on or off in their personal script editor settings.
 
@@ -286,15 +301,15 @@ This tool only works on Google Chrome (and other Chromium-based browsers), and r
 
 ## AI form filling
 
-The AI assistant can fill script and flow run forms based on your requirements. To enable it, go to the script or flow settings and enable "AI Form Filling". You will also be able to provide specific instructions to the AI on how to fill out the run form, making it adapt to your particular workflow needs.
+The run page of a [script](../../script_editor/index.mdx) or [flow](../../flows/1_flow_editor.mdx) has an "Open in AI session" button, which hands it to an [AI session](../69_ai_sessions/index.mdx) that chooses the inputs for you.
 
-<video
-	className="border-2 rounded-lg object-cover w-full h-full dark:border-gray-800"
-	controls
-	src="/videos/fill_form_inputs.mp4"
-/>
+### AI prompt
 
-## CRON schedules from prompt
+An AI choosing the inputs reads the description of the script or flow and of each field.
+For more guidance, such as how fields interact, turn on "AI prompt" below the description in the [script settings](../../script_editor/settings.mdx#description) or the [flow settings](../../flows/3_editor_components.mdx#description), and write it there.
+It is stored as `prompt_for_ai` in the input schema, and reaches the AI chat and AI sessions, [coding agents](../../misc/9_guides/local_dev_with_ai/index.mdx) using the CLI, and [MCP](../51_mcp/index.mdx) clients.
+
+## Triggers and schedules from prompt {#cron-schedules-from-prompt}
 
 The AI assistant can generate CRON [schedules](../1_scheduling/index.mdx) from a prompt.
 
@@ -303,6 +318,9 @@ The AI assistant can generate CRON [schedules](../1_scheduling/index.mdx) from a
 	controls
 	src="/videos/cron_from_prompt.mp4"
 />
+
+In the script and flow editor chats, the AI can also create a [trigger](../../triggers/index.mdx) for the current script or flow, such as a schedule, an HTTP route or an [email trigger](../../triggers/1_email_triggers/index.mdx), once it is deployed and after you confirm.
+An email trigger needs the instance's [email domain](../../advanced/18_instance_settings/index.mdx#email-domain) to be set up; the chat says so when it is not.
 
 ## Models
 

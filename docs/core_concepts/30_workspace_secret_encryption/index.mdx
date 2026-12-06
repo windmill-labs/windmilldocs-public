@@ -12,6 +12,8 @@ If you're manually updating the key to match another workspace key from another 
 
 The encryption key should be 64 characters long and only contain letters and numbers.
 
+Updating the key deletes the [AI session backups](../69_ai_sessions/index.mdx#session-storage-and-backups) instead of re-encrypting them, so a session no browser holds any more is lost.
+
 <video
 	className="border-2 rounded-lg object-cover w-full h-full dark:border-gray-800"
 	controls

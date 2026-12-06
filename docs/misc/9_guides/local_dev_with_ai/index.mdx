@@ -41,6 +41,7 @@ This is the expected file tree:
 ├── .claude
 │   └── skills
 │       ├── cli-commands
+│       ├── code-mode
 │       ├── raw-app
 │       ├── resources
 │       ├── schedules
@@ -79,6 +80,7 @@ Some examples of prompts you can use to guide the AI:
 - "Write a script that fetches data from my Supabase resource"
 - "Write a mail triage flow using an AI Agent that labels emails as spam, important, or junk, and schedule it to run every day at 9am."
 - "Add 4 HTTP triggers to create, delete, update and list users in my MongoDB resource"
+- "Which of our Stripe customers churned last month?": the `code-mode` skill has the agent reuse a workspace script that answers it, or write one under `u/<username>/` and run it with `wmill script preview`
 
 <div className="grid grid-cols-2 gap-6 mb-4">
 	<DocCard

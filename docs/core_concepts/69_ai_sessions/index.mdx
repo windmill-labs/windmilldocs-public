@@ -65,6 +65,7 @@ The session chat is the [Windmill AI chat](../22_ai_generation/index.mdx#windmil
 
 - Create and edit scripts, flows, full-code apps and saved [AI agents](../54_ai_agents/index.mdx). Changes are saved as your own drafts in the session's workspace, never deployed directly.
 - Test what it builds by running scripts, flow previews, individual steps and agents as [background jobs](#background-jobs), through an [argument form](../22_ai_generation/index.mdx#running-scripts-and-flows) you confirm.
+- Do a task against the systems your workspace connects to, such as an API lookup or a status check, by running code as a preview job with nothing saved. It reuses a saved script that does the job when there is one, and offers to save the code that worked as a draft script.
 - Open workspace pages for you in the preview panel: runs, schedules, variables, resources, assets, audit logs, triggers or workspace settings, with filters already applied (for example, the runs page filtered to a specific script). Pages the AI can open follow your permissions.
 - Answer questions about your workspace and about Windmill itself, with the same capabilities as the AI chat elsewhere (web search, Mermaid diagrams, API operations).
 - Write longer documents as [artifacts](#artifacts) instead of burying them in the conversation.
@@ -153,10 +154,11 @@ A description is capped at 1024 characters and a body at 64 KB.
 
 ### Instructions
 
-Custom instructions added to the system prompt on top of the assistant's own, in two tabs:
+Custom instructions added to the system prompt on top of the assistant's own:
 
 - Workspace: applies to everyone in the session's workspace, and only its admins can edit it. It is read-only for a workspace that has no AI providers of its own and runs on the [instance AI settings](../22_ai_generation/index.mdx#instance-level-ai-settings), since a workspace prompt has no effect there.
-- User (you): stored in your browser, so it follows you into every workspace rather than belonging to one.
+- You: stored in your browser, so it follows you into every workspace rather than belonging to one.
+- Folders: the [folder instructions](../22_ai_generation/index.mdx#folder-instructions) you can read, in a tree.
 
 Both blocks are sent, the workspace one first, and each is capped at 5000 characters.
 A single Save writes whichever of the two changed.
@@ -305,7 +307,7 @@ The jobs tray next to the edits bar shows every job of the session with its live
 
 ## Artifacts
 
-For output that deserves a document rather than a chat reply, such as a [plan](#plan-mode), a design write-up or a spec, the AI creates artifacts: markdown documents attached to the session. Artifacts open in the preview panel with a rendered view, a view-source toggle and copy and download actions. The artifacts token above the chat input lists them, with per-row open and delete.
+For output that deserves a document rather than a chat reply, such as a [plan](#plan-mode), a design write-up or a spec, the AI creates artifacts: markdown documents attached to the session, which can include the same [charts and tables](../22_ai_generation/index.mdx#windmill-ai-chat) as chat replies. Artifacts open in the preview panel with a rendered view, a view-source toggle and copy and download actions. The artifacts token above the chat input lists them, with per-row open and delete.
 
 ![An artifact rendered in the preview panel, with the artifacts token above the chat input](./artifact_viewer.webp 'Artifact rendered in the preview panel')
 
@@ -350,7 +352,22 @@ To combine forks with roles, review and dedicated workers for business teams, se
 	className="border-2 rounded-lg object-cover w-full dark:border-gray-800"
 ></iframe>
 
-Sessions are stored locally in your browser, per user. They are not synced across devices or browsers: the conversation, draft sessions, artifacts and attached images stay on the machine where you created them. The drafts the AI creates, however, are regular workspace drafts stored server-side.
+## Session storage and backups
+
+Sessions live in your browser, per user: the conversation, artifacts, attached images and unsent draft sessions.
+The drafts the AI creates are regular workspace drafts stored server-side.
+
+Each browser also backs its sent sessions up to the workspace's [object storage](../38_object_storage_in_windmill/index.mdx), encrypted with the workspace key, so your history follows you to a new device or after you clear site data; a restore brings back the 50 most recently updated per workspace.
+Without workspace object storage, the [instance object storage](../../advanced/18_instance_settings/index.mdx#back-ai-sessions-up-to-the-instance-object-storage) stands in when it allows it, and otherwise sessions stay in the browser.
+On Community Edition the backups count toward the workspace storage quota.
+
+Updating the [workspace encryption key](../30_workspace_secret_encryption/index.mdx) deletes the backups, and each browser pushes its sessions again under the new key, so a session no browser holds any more is lost.
+
+### Backup and retention settings
+
+"AI session backups" in the workspace's Windmill AI settings turns backups off for the workspace.
+
+"AI session retention" deletes sessions nobody has touched for a number of days (empty keeps them): both the backup and the copy in each member's browser, whether or not backups are on.
 
 ## Related documentation
 
