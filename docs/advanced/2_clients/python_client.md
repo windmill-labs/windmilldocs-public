@@ -112,6 +112,14 @@ content = wmill.load_s3_file('s3:///path/to/file.txt')
 
 String parameters must be `s3://` URIs. Since client version 1.748.0, any other string (e.g. `'path/to/file.txt'`) raises a `ValueError` instead of silently uploading under an auto-generated key. To get an auto-generated key on purpose, pass `None` as the S3 object. See [Object storage in Windmill](../../core_concepts/38_object_storage_in_windmill/index.mdx#read-a-file-from-s3-or-object-storage-within-a-script) for details.
 
+### S3 client connection settings
+
+Called without a resource path from a job, `wmill.boto3_connection_settings()`, `wmill.polars_connection_settings()` and `wmill.duckdb_connection_settings()` connect to an S3 [workspace storage](../../core_concepts/38_object_storage_in_windmill/index.mdx#workspace-object-storage) through the [S3 proxy](../../core_concepts/38_object_storage_in_windmill/index.mdx#s3-proxy), so its [permission rules](../../core_concepts/38_object_storage_in_windmill/index.mdx#resources-permissions) apply, and members without access to the storage resource can still use them.
+Keep addressing objects with the storage's own bucket, exposed as `s3_bucket` on the DuckDB and Polars settings.
+
+The proxy only serves objects in that bucket: presigned URLs, other buckets and bucket-level APIs such as `list_buckets` need raw credentials.
+The helpers return raw credentials when you pass a resource path (e.g. `wmill.boto3_connection_settings("u/admin/my_s3")`), use a personal token instead of a job token, use Azure Blob or Google Cloud Storage, or run on a server without the proxy support.
+
 ## Notes
 
 - The Python client automatically uses the `WM_TOKEN` environment variable for authentication when running inside Windmill

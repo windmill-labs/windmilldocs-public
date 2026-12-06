@@ -363,6 +363,10 @@ You can refer to and trigger an action script from the workspace. Similar to the
 
 ![Flow action](../assets/flows/flow_new_action.png.webp)
 
+The step runs with the [runtime settings](../script_editor/settings.mdx#runtime) of the workspace script, such as its concurrency limit, cache and timeout.
+`Runtime settings`, in the menu next to the script path in the step header, edits them without leaving the flow.
+Saving deploys a new version of the script with the same code, so the settings change everywhere the script is used, not only in this flow.
+
 ## Action editor
 
 Windmill provide a web editor to write your scripts. It is available in the flow editor.

@@ -546,6 +546,7 @@ Parameters:
 | `selfApproval` / `self_approval` | `boolean` / `bool` | `true` / `True` | Whether the user who triggered the workflow can approve it. Set to `false` to require a different user (EE only). See [disable self-approval](../../flows/11_flow_approval.mdx#disable-self-approval) |
 | `skin` | `string` / `str` | `undefined` / `None` (detailed) | How the approval page presents the request: `"detailed"` shows the workflow's details, `"minimal"` shows only the request: who requested it and when, the description, the form and the Approve / Reject buttons. See [approval page skin](../../flows/11_flow_approval.mdx#approval-page-skin) |
 | `description` | `string \| object` / `str \| dict` | `undefined` / `None` | Shown to approvers above the form, with either skin. A string, or a [rich display](../19_rich_display_rendering/index.mdx) value such as `{ markdown: "..." }` |
+| `key` | `string` / `str` | auto-numbered | Names the approval step so its URLs can be minted ahead of time with [`getApprovalUrls()`](#sending-approval-links-through-your-own-channel). Without a key, steps are named `approval`, `approval_2`, ... |
 
 <Tabs className="unique-tabs">
 <TabItem value="typescript" label="TypeScript" attributes={{className: "text-xs p-4 !mt-0 !ml-0"}}>
@@ -685,52 +686,62 @@ approval = await wait_for_approval(
 
 The workflow appears as suspended in the [job runs](../20_jobs/index.mdx) page. Navigate to the job detail to find the approve/reject buttons. The timeline does not display anything while the workflow is waiting — it only shows the full execution once the workflow resumes after approval.
 
-### `getResumeUrls()`
+### Sending approval links through your own channel
 
-Use `getResumeUrls()` (wrapped in a `step()` for replay safety) to obtain URLs you can send to approvers via email, Slack, or any notification channel:
+To send an approval request through your own email, Slack or Teams message, name the approval step with `key` and get its URLs with `getApprovalUrls()` / `get_approval_urls()` before the step suspends.
+The `resume` and `cancel` URLs act on that step only.
+Wrap the call in a `step()` so replays reuse the same URLs.
 
 <Tabs className="unique-tabs">
 <TabItem value="typescript" label="TypeScript" attributes={{className: "text-xs p-4 !mt-0 !ml-0"}}>
 
 ```typescript
-import { step, waitForApproval, workflow, getResumeUrls } from 'windmill-client';
+import { step, waitForApproval, workflow, getApprovalUrls } from 'windmill-client';
 
 export const main = workflow(async () => {
-	const urls = await step('get_urls', () => getResumeUrls());
-	// urls.approvalPage — link to the Windmill approval UI
-	// urls.resume       — POST endpoint to approve programmatically
-	// urls.cancel       — POST endpoint to reject programmatically
+	const urls = await step('urls', () => getApprovalUrls('manager'));
+	// urls.resume: POST endpoint that approves this step
+	// urls.cancel: POST endpoint that rejects this step
+	// urls.approvalPage: the job's approval page
 
-	// Send the approval page link via your notification system
-	await step('notify', () => sendSlackMessage(urls.approvalPage));
+	await step('notify', () => sendApprovalEmail(urls.resume, urls.cancel));
 
-	const result = await waitForApproval({ timeout: 86400 });
+	const result = await waitForApproval({ key: 'manager', timeout: 86400 });
 	return result;
 });
 ```
+
+`getApprovalUrls()` takes an optional second argument, the approver name recorded when the URL is used.
 
 </TabItem>
 <TabItem value="python" label="Python" attributes={{className: "text-xs p-4 !mt-0 !ml-0"}}>
 
 ```python
-from wmill import step, wait_for_approval, workflow, get_resume_urls
+from wmill import step, wait_for_approval, workflow, get_approval_urls
 
 @workflow
 async def main():
-    urls = await step("get_urls", lambda: get_resume_urls())
-    # urls["approvalPage"] — link to the Windmill approval UI
-    # urls["resume"]       — POST endpoint to approve programmatically
-    # urls["cancel"]       — POST endpoint to reject programmatically
+    urls = await step("urls", lambda: get_approval_urls("manager"))
+    # urls["resume"]: POST endpoint that approves this step
+    # urls["cancel"]: POST endpoint that rejects this step
+    # urls["approvalPage"]: the job's approval page
 
-    # Send the approval page link via your notification system
-    await step("notify", lambda: send_slack_message(urls["approvalPage"]))
+    await step("notify", lambda: send_approval_email(urls["resume"], urls["cancel"]))
 
-    result = await wait_for_approval(timeout=86400)
+    result = await wait_for_approval(key="manager", timeout=86400)
     return result
 ```
 
+`get_approval_urls()` takes an optional `approver` argument, the approver name recorded when the URL is used.
+
 </TabItem>
 </Tabs>
+
+Each key must be unique within a workflow: reusing one raises an error.
+The links can be sent ahead of time, but they only work while their step is waiting for approval.
+`approvalPage` is not bound to the step: it acts on whichever approval of the job is pending.
+
+`getResumeUrls()` / `get_resume_urls()`, used by [flow approval steps](../../flows/11_flow_approval.mdx), also works in a workflow, but its URLs are not tied to an approval step and change on every call.
 
 ## Referencing external scripts and flows
 
@@ -1335,7 +1346,7 @@ import {
 	workflow,
 	sleep,
 	waitForApproval,
-	getResumeUrls,
+	getApprovalUrls,
 	taskScript
 } from 'windmill-client';
 
@@ -1364,15 +1375,15 @@ export const main = workflow(async (branch: string) => {
 	// Deploy to staging
 	const staging = await task(deployToStaging)(branch);
 
-	// Get approval URLs and notify
-	const urls = await step('approval_urls', () => getResumeUrls());
+	// Get the URLs bound to the 'prod_deploy' approval step and notify
+	const urls = await step('approval_urls', () => getApprovalUrls('prod_deploy'));
 	await step('notify_team', () => {
-		// send Slack/email with urls.approvalPage
-		console.log(`Approve production deploy: ${urls.approvalPage}`);
+		// send Slack/email with urls.resume and urls.cancel
+		console.log(`Approve production deploy: ${urls.resume}`);
 	});
 
 	// Wait up to 24 hours for approval — zero worker usage during the wait
-	const approval = await waitForApproval({ timeout: 86400 });
+	const approval = await waitForApproval({ key: 'prod_deploy', timeout: 86400 });
 	if (!approval.approved) {
 		return { status: 'rejected', approver: approval.approver, staging };
 	}
@@ -1388,7 +1399,7 @@ export const main = workflow(async (branch: string) => {
 
 ```python
 from wmill import (
-    task, step, workflow, sleep, wait_for_approval, get_resume_urls
+    task, step, workflow, sleep, wait_for_approval, get_approval_urls
 )
 
 @task
@@ -1416,12 +1427,12 @@ async def main(branch: str):
     # Deploy to staging
     staging = await deploy_to_staging(branch)
 
-    # Get approval URLs and notify
-    urls = await step("approval_urls", lambda: get_resume_urls())
-    await step("notify_team", lambda: print(f"Approve: {urls['approvalPage']}"))
+    # Get the URLs bound to the 'prod_deploy' approval step and notify
+    urls = await step("approval_urls", lambda: get_approval_urls("prod_deploy"))
+    await step("notify_team", lambda: print(f"Approve: {urls['resume']}"))
 
     # Wait up to 24 hours for approval — zero worker usage during the wait
-    approval = await wait_for_approval(timeout=86400)
+    approval = await wait_for_approval(key="prod_deploy", timeout=86400)
     if not approval["approved"]:
         return {"status": "rejected", "approver": approval["approver"], "staging": staging}
 
@@ -1613,6 +1624,7 @@ Suspends the workflow and waits for human approval. The worker is released while
 | `selfApproval` | `boolean` | `true` | Allow the triggering user to approve. Set to `false` to require a different approver (EE only) |
 | `skin` | `'detailed' \| 'minimal'` | `undefined` (detailed) | How the approval page presents the request. See [approval page skin](../../flows/11_flow_approval.mdx#approval-page-skin) |
 | `description` | `string \| object` | `undefined` | Shown to approvers above the form: a string, or a rich display value such as `{ markdown: "..." }` |
+| `key` | `string` | auto-numbered | Names the step so `getApprovalUrls()` can address it. Must be unique in the workflow |
 
 ```typescript
 import { waitForApproval } from 'windmill-client';
@@ -1644,9 +1656,19 @@ const results = await parallel(
 );
 ```
 
+#### `getApprovalUrls(stepKey?, approver?)`
+
+Returns `{ approvalPage, resume, cancel }` bound to the `waitForApproval()` step named `stepKey`. See [sending approval links through your own channel](#sending-approval-links-through-your-own-channel).
+
+```typescript
+import { getApprovalUrls, step } from 'windmill-client';
+
+const urls = await step('urls', () => getApprovalUrls('manager'));
+```
+
 #### `getResumeUrls(approver?)`
 
-Returns URLs for programmatic workflow control: `{ approvalPage, resume, cancel }`.
+Returns URLs for programmatic workflow control: `{ approvalPage, resume, cancel }`, not tied to an approval step: prefer `getApprovalUrls()`.
 
 ```typescript
 import { getResumeUrls, step } from 'windmill-client';
@@ -1783,6 +1805,7 @@ Suspends the workflow and waits for human approval. The worker is released while
 | `self_approval` | `bool` | `True` | Allow the triggering user to approve. Set to `False` to require a different approver (EE only) |
 | `skin` | `'detailed' \| 'minimal' \| None` | `None` (detailed) | How the approval page presents the request. See [approval page skin](../../flows/11_flow_approval.mdx#approval-page-skin) |
 | `description` | `str \| dict \| None` | `None` | Shown to approvers above the form: a string, or a rich display value such as `{"markdown": "..."}` |
+| `key` | `str \| None` | `None` | Names the step so `get_approval_urls()` can address it. Must be unique in the workflow |
 
 ```python
 from wmill import wait_for_approval
@@ -1814,9 +1837,19 @@ results = await parallel(
 )
 ```
 
+#### `get_approval_urls(step_key="approval", approver=None)`
+
+Returns `{"approvalPage": ..., "resume": ..., "cancel": ...}` bound to the `wait_for_approval()` step named `step_key`. See [sending approval links through your own channel](#sending-approval-links-through-your-own-channel).
+
+```python
+from wmill import get_approval_urls, step
+
+urls = await step("urls", lambda: get_approval_urls("manager"))
+```
+
 #### `get_resume_urls(approver=None)`
 
-Returns URLs for programmatic workflow control: `{"approvalPage": ..., "resume": ..., "cancel": ...}`.
+Returns URLs for programmatic workflow control: `{"approvalPage": ..., "resume": ..., "cancel": ...}`, not tied to an approval step: prefer `get_approval_urls()`.
 
 ```python
 from wmill import get_resume_urls, step

@@ -177,6 +177,21 @@ automatically treated the same way.
 - **Folders**: `folder.meta.yaml` files within folder directories
 - **Settings**: `settings.yaml` (workspace settings file)
 
+## App custom paths
+
+An app's [custom URL](../../apps/8_public_apps.mdx#custom-url) is synced in its own file beside the app, not in `app.yaml` or `raw_app.yaml`, and is always workspace-specific without any `specificItems` entry:
+
+```text
+f/sales/dashboard.raw_app/
+f/sales/dashboard.prod.custom_path.yaml      # custom_path: dashboard
+f/sales/dashboard.staging.custom_path.yaml   # custom_path: dashboard-staging
+```
+
+The suffix is the workspace name in `wmill.yaml`, or the workspace id when there is no `workspaces:` section.
+Push applies only the target workspace's file and leaves the deployed URL alone when there is none, so promoting staging to prod never carries staging's URL.
+Deleting the file does not clear the URL: push `custom_path: ''` instead.
+Setting or clearing a custom path requires workspace admin.
+
 ## Pattern matching
 
 Patterns support standard glob syntax:

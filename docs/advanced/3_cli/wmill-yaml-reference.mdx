@@ -85,9 +85,11 @@ workspaces:
 | [`includeUsers`](#includeusers) | `boolean` | `false` | Include workspace users |
 | [`includeGroups`](#includegroups) | `boolean` | `false` | Include workspace groups |
 | [`includeSettings`](#includesettings) | `boolean` | `false` | Include workspace settings |
+| [`includeDatatablePermissions`](#includedatatablepermissions) | `boolean` | `false` | With `includeSettings`, also sync data table roles |
 | [`includeKey`](#includekey) | `boolean` | `false` | Include the workspace encryption key |
 | [`parallel`](#parallel) | `integer` | unset (`1`) | Parallel operations during push |
 | [`locksRequired`](#locksrequired) | `boolean` | `false` | Fail push if any script lacks a lock |
+| [`dedupeLockfiles`](#dedupelockfiles) | `boolean` | `false` | Share one lockfile per workspace dependency file |
 | [`lint`](#lint) | `boolean` | `false` | Run lint before push |
 | [`plainSecrets`](#plainsecrets) | `boolean` | `false` | Store secrets in plain text |
 | [`message`](#message) | `string` | unset | Default commit message for push |
@@ -287,6 +289,15 @@ their memberships. Equivalent CLI flag: `--include-groups`.
 Includes workspace-level settings (default timezone, auto-invite, error
 handler, …). Equivalent CLI flag: `--include-settings`.
 
+### `includeDatatablePermissions`
+
+- Type: `boolean`
+- Default: `false`
+
+With `includeSettings`, `settings.yaml` also carries `datatable_permissions`:
+who may connect to each data table as which role. Equivalent CLI flag:
+`--include-datatable-permissions`.
+
 ### `includeKey`
 
 - Type: `boolean`
@@ -316,6 +327,21 @@ through the parallel pool. Equivalent CLI flag: `--parallel <n>`.
 When `true`, `wmill sync push` fails upfront if any script (or flow inline
 script) that should have a lockfile is missing one. Prevents accidentally
 pushing non-reproducible scripts. Equivalent CLI flag: `--locks-required`.
+
+### `dedupeLockfiles`
+
+- Type: `boolean`
+- Default: `false`
+
+When `true`, the scripts that resolve against the same [workspace dependency file](../../core_concepts/55_workspace_dependencies/index.mdx) share one lockfile named after it under a top-level `locks/` directory, such as `locks/requirements.in.lock` for `dependencies/requirements.in`, instead of each carrying an identical `.script.lock`.
+A dependency bump then changes one file instead of every script's lock.
+
+```yaml
+dedupeLockfiles: true
+```
+
+Flow and app inline scripts keep their own lockfile, and so do scripts with an `extra_` annotation, inline dependencies or several dependency files.
+Turning the option on converts an existing repo on the next [`wmill sync pull`](./sync.mdx#pull-api) or [`wmill generate-metadata`](./generate-metadata.md).
 
 ### `lint`
 
@@ -551,6 +577,8 @@ details in [Workspace-specific items](./environment-specific-items.mdx).
 | `triggers` | `string[]` | Trigger path patterns |
 | `folders` | `string[]` | Folder path patterns |
 | `settings` | `boolean` | Treat `settings.yaml` as per-workspace |
+
+[App custom paths](./environment-specific-items.mdx#app-custom-paths) are always workspace-specific and need no entry here.
 
 :::note `schedules` pattern list
 

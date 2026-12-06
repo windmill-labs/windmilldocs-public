@@ -37,6 +37,8 @@ Once you've created an [S3, Azure Blob, or Google Cloud Storage resource](../../
 From now on, Windmill will be connected to this bucket and you'll have easy access to it from the code editor and the job run details. If a script [takes as input](#take-a-file-as-input) a `s3object`, you will see in the input form on the right a button helping you choose the file directly from the bucket.
 Same for the result of the script. If you return an `s3object` containing a [key](../19_rich_display_rendering/index.mdx#s3) `s3` pointing to a file inside your bucket, in the result panel there will be a button to open the bucket explorer to visualize the file.
 
+In a [workspace fork](../../advanced/20_workspace_forks/index.mdx#fork-object-storage), workspace storage is isolated by default: the fork writes under its own prefix and reads through to the parent's objects.
+
 S3 files in Windmill are just pointers to the S3 object using its key. As such, they are represented by a simple JSON:
 
 ```json
@@ -550,7 +552,7 @@ Windmill provides an endpoint that exposes workspace storages via the S3 protoco
 
 `http://{base_url}/api/w/{workspaceId}/s3_proxy`
 
-It is used by DuckDB scripts when accessing S3, but you can use it yourself with any S3 Client:
+It is used by DuckDB scripts and the Python client's [S3 connection settings helpers](../../advanced/2_clients/python_client.md#s3-client-connection-settings) when accessing S3, but you can use it yourself with any S3 Client:
 
 ```ts
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';

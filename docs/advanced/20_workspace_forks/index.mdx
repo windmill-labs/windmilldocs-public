@@ -84,6 +84,10 @@ On self-hosted Windmill, none of these cloud limits apply - forks are governed o
 
 <!-- TODO: Add step-by-step screenshots of the fork creation process -->
 
+#### Post-fork script
+
+A workspace admin can set a script or flow that each new fork runs once its data tables are copied, for example to grant roles or seed data, under `Post-fork script` in `Workspace settings` -> `Data tables`.
+
 ### Deleting a fork
 
 Workspace forks can be deleted by their creator, or by any workspace admin.
@@ -100,14 +104,16 @@ Just press the cogwheel on the sidebar and select the option to delete the works
 
 ### Permissions and access
 
-Forks can be created by any user of the workspace. Roles and access will be the same as in the original workspace. All users of the original workspace can join the fork at any time, which will make it appear as another workspace on their menu.
+Creating a fork requires the `Fork the workspace` [capability](../../core_concepts/16_roles_and_permissions/index.mdx#capabilities), which Operator lacks by default; workspace admins can always fork.
+Members keep their parent [role](../../core_concepts/16_roles_and_permissions/index.mdx#workspace-roles) in the fork unless a [protection ruleset maps it](../../core_concepts/56_protection_rulesets/index.mdx#roles-in-forks), and the fork gets the parent's [role overrides](../../core_concepts/16_roles_and_permissions/index.mdx#override-roles-in-a-workspace).
+All users of the original workspace can join the fork at any time, which will make it appear as another workspace on their menu.
 
 On [Windmill Cloud](https://app.windmill.dev/), creating a fork additionally requires the workspace to be on a paid plan and to have fork capacity left under the [per-seat cap](#forks-on-windmill-cloud).
 
 #### Add admins and developers to new forks
 
 By default, a new fork's only member is its creator.
-To have every new fork start with the workspace's admins and developers, each with the role they hold in the workspace, a workspace admin can enable `Add admins and developers to new forks` in `Workspace settings` -> `Users` -> `Fork members`.
+To have every new fork start with the workspace's admins and developers, each with their role in the workspace or the one a [ruleset maps it to](../../core_concepts/56_protection_rulesets/index.mdx#roles-in-forks), a workspace admin can enable `Add admins and developers to new forks` in `Workspace settings` -> `Users` -> `Fork members`.
 Members whose [role](../../core_concepts/16_roles_and_permissions/index.mdx#workspace-roles) cannot write code, disabled users and service accounts are not added.
 
 The setting is off by default and only applies when a fork is created: existing forks keep their members.
@@ -118,12 +124,12 @@ A [dev workspace](../26_dev_workspaces/index.mdx#creating-a-dev-workspace) creat
 
 The creator of a fork can manage developers on it without being an admin of it. From the fork's workspace settings, under `Members`, they can:
 
-- add a developer or admin of the parent workspace to the fork, as a developer;
+- add a member of the parent workspace whose role in its forks is Developer, to the fork as a developer;
 - remove any non-admin member of the fork.
 
 Because a fork is a full copy of its parent - variables and secrets included - this right is deliberately narrow. As a fork creator, you cannot:
 
-- add anyone who is not already an admin of the parent workspace or a member whose role there can write code (the picker only lists eligible parent members);
+- add anyone else (the picker only lists eligible parent members), so re-adding a member cannot undo a ruleset mapping;
 - grant the admin role or any other role than developer, or change the role of an existing member;
 - invite someone by email;
 - remove an admin of the fork.
@@ -258,6 +264,20 @@ The same review can run on [git sync](../11_git_sync/index.mdx#ai-review-of-pull
 
 When git sync is properly setup, the workspace is synchronized with one of the branches in your repo, and the forks are also synchronized with their own branches. It is then possible your preferred git workflow to merge into or out of these branches to sync, so you can update the fork, or deploy changes into the parent workspace.
 
+## Fork object storage
+
+A fork uses its parent's [workspace object storage](../../core_concepts/38_object_storage_in_windmill/index.mdx#workspace-object-storage), and the fork-creation dialog sets each storage to one of:
+
+- `Isolated` (default): the fork writes under a `__wm_forks/<fork>/` prefix in the same bucket and reads its own objects, or the nearest ancestor's otherwise. Listings and deletes only touch the fork's own objects.
+- `Shared with parent`: the fork reads, overwrites and deletes the parent's objects.
+
+Scripts use the same keys either way, and S3 resources used directly are not redirected.
+The CLI isolates every storage, and the API takes the storages to share in `shared_storages` (`_default_` for the primary one).
+A [DuckLake lake shared with the parent](#isolated-vs-shared-with-parent) needs its storage shared too.
+
+Deleting the fork deletes the objects under its prefix.
+A [Require isolated forks](../../core_concepts/56_protection_rulesets/index.mdx#require-isolated-forks) rule on the parent forbids sharing storages, lakes and data tables.
+
 ## Fork data environments for DuckLake
 
 When the parent workspace has [DuckLake](../../core_concepts/11_persistent_storage/ducklake.mdx) lakes configured, a fork gets its own isolated data environment for each lake by default. Running a [pipeline](../../core_concepts/63_pipelines/index.mdx) that [materializes](../../core_concepts/63_pipelines/materialization.mdx) DuckLake tables in a fork writes to a fork-scoped namespace (a separate metadata schema in the same catalog database, and a dedicated `__wm_forks/<fork id>/...` prefix in the bucket) instead of the parent workspace's tables. This applies transparently: scripts keep the same `ducklake://<lake>/<table>` URIs and annotations, and the redirect covers managed materialization, raw SQL, previews and backfills alike.
@@ -317,6 +337,7 @@ When [workspace-specific default tags](../../core_concepts/9_worker_groups/index
 For example, if the parent workspace is `staging` and a fork `wm-fork-feature1` runs a Python script, the job tag will be `python3-staging` (not `python3-wm-fork-feature1`).
 
 The same holds for [`$workspace` in an explicit tag](../../core_concepts/9_worker_groups/index.mdx#dynamic-tag), independently of that instance setting: a script tagged `normal-$workspace` that runs on `normal-staging` in the parent also runs on `normal-staging` in a fork of it. Resolution walks up until it reaches a workspace an admin actually names, so a fork of a fork skips the intermediate generated id, and a fork of a [dev workspace](../26_dev_workspaces/index.mdx) resolves to that dev workspace rather than all the way to prod.
+A job reads that workspace in the `WM_ROOT_WORKSPACE` [contextual variable](../../core_concepts/47_environment_variables/index.mdx#contextual-variables), while `WM_WORKSPACE` holds the fork itself.
 
 #### Dedicated fork workers (optional)
 

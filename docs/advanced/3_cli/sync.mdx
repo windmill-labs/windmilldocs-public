@@ -106,6 +106,7 @@ wmill sync pull [options]
 | `--include-groups`     | None          | Include syncing groups.                                                                                                                                                                                              |
 | `--include-triggers`   | None          | Include syncing triggers (HTTP routes, WebSocket, Postgres, Kafka, NATS, SQS, GCP Pub/Sub, MQTT).                                                                                                                    |
 | `--include-settings`   | None          | Include syncing workspace settings.                                                                                                                                                                                  |
+| `--include-datatable-permissions` | None | With `--include-settings`, also sync who may connect to each data table as which role. |
 | `--include-key`        | None          | Include workspace encryption key.                                                                                                                                                                                    |
 | `--skip-branch-validation` | None      | Skip git branch validation and prompts. Useful for temporary feature branches that don't need to be added to wmill.yaml.                                                                                             |
 | `--branch`             | `<branch>`    | **Deprecated — use `--workspace` instead.** Overrides the detected git branch when resolving a `workspaces:` entry.                                                                                                  |
@@ -117,6 +118,8 @@ wmill sync pull [options]
 ## Push API
 
 The `wmill sync push` command is used to push local changes and apply them remotely. It synchronizes the remote workspace with the local workspace by uploading any local changes and updating the corresponding remote files.
+
+Flows, apps, schedules, triggers, variables and resources that a push deletes stay in the [trashbin](../../core_concepts/61_trashbin/index.mdx#cli) for three days, and scripts are archived.
 
 ```bash
 wmill sync push [options]
@@ -143,6 +146,7 @@ wmill sync push [options]
 | `--include-groups`     | None          | Include syncing groups.                                                                                                                                                                             |
 | `--include-triggers`   | None          | Include syncing triggers (HTTP routes, WebSocket, Postgres, Kafka, NATS, SQS, GCP Pub/Sub, MQTT).                                                                                                   |
 | `--include-settings`   | None          | Include syncing workspace settings.                                                                                                                                                                 |
+| `--include-datatable-permissions` | None | With `--include-settings`, also sync who may connect to each data table as which role. |
 | `--include-key`        | None          | Include workspace encryption key.                                                                                                                                                                   |
 | `--skip-branch-validation` | None      | Skip git branch validation and prompts. Useful for temporary feature branches that don't need to be added to wmill.yaml.                                                                            |
 | `--branch`             | `<branch>`    | **Deprecated — use `--workspace` instead.** Overrides the detected git branch when resolving a `workspaces:` entry.                                                                                 |

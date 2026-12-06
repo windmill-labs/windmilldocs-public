@@ -25,6 +25,11 @@ This rule is particularly useful for production workspaces where all changes sho
 
 When enabled, this rule prevents users from creating [workspace forks](../../advanced/20_workspace_forks/index.mdx) of the current workspace.
 
+#### Require isolated forks
+
+When enabled, only workspace admins and bypass users can create a [fork](../../advanced/20_workspace_forks/index.mdx#fork-object-storage) that shares an object storage, a DuckLake lake or a data table with the current workspace.
+Everyone else must isolate every storage and lake, and clone every data table the workspace owns.
+
 #### Restrict public app access
 
 When enabled, only workspace admins and bypass users can make an app [publicly accessible without login](../../apps/8_public_apps.mdx) (anonymous execution mode).
@@ -63,6 +68,13 @@ Each protection rule can be configured with bypass permissions, allowing specifi
 
 Users with bypass permissions will see a checkbox to bypass the rule. Once checked, the disabled actions become available.
 When using the CLI or API endpoints directly, bypassers will be able to perform the actions as if no rule was in place.
+
+## Roles in forks
+
+A ruleset can map a [role](../16_roles_and_permissions/index.mdx#workspace-roles) here to another one in the workspace's [forks](../../advanced/20_workspace_forks/index.mdx#permissions-and-access), for example Operator to Developer.
+The mapping applies to every member a new fork gets, bypass users included, and existing forks keep their roles.
+It does not let a role fork: grant the `Fork the workspace` [capability](../16_roles_and_permissions/index.mdx#capabilities) for that.
+Where several rulesets map the same role, the first by name wins.
 
 ## Use cases
 

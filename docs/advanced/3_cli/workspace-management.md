@@ -44,6 +44,7 @@ wmill workspace add [workspace_name] [workspace_id] [remote]
 ```
 
 You can login to the workspace with a token or directly from browser.
+A browser login creates a [token](../../core_concepts/59_user_tokens/index.mdx) that expires after 30 days by default; to replace it, [sign in again](#sign-in-again).
 
 The new workspace will automatically be [switched](#switch-workspaces) to.
 
@@ -82,6 +83,17 @@ wmill workspace add MyWorkspace workspace123 https://example.com
 ```bash
 wmill workspace add --create --create-workspace-name MyWorkspace2 --create-username john.doe
 ```
+
+## Sign in again
+
+`wmill workspace login` replaces the token of a workspace profile with a fresh one, for example to extend a token that is about to expire.
+
+```bash
+wmill workspace login [workspace_name]
+```
+
+It uses the active profile when no `workspace_name` is given, and accepts `--token` instead of the browser login.
+The previous token is revoked only if the CLI's browser login created it and no other local profile still uses it, so a token you pasted yourself is kept.
 
 ## Switch workspaces
 
@@ -151,6 +163,26 @@ The wmill workspace whoami command allows you to display the currently active us
 ```bash
 wmill workspace whoami
 ```
+
+## Workspace settings
+
+The [workspace settings](../../core_concepts/44_workspace_settings/index.mdx#yaml-mode) of the active workspace can be read and applied as one document, in the layout of the `settings.yaml` that [`wmill sync`](./sync.mdx) keeps with `--include-settings`.
+Both commands require workspace admin rights.
+
+```bash
+wmill workspace get-settings > settings.yaml
+# edit settings.yaml
+wmill workspace apply-settings settings.yaml
+```
+
+`get-settings` prints the document as YAML, with secrets shown as `__SENSITIVE_AND_UNCHANGED__`.
+`--encrypted` writes them encrypted with the [workspace key](#managing-encryption-keys) instead, and `--json` prints JSON.
+
+`apply-settings` shows each change and asks before applying it.
+Only the keys the file states are changed, a key set to `null` is cleared, and a secret left as `__SENSITIVE_AND_UNCHANGED__` keeps its stored value.
+`--replace` also clears the settings the file omits, as `wmill sync push` does, `--dry-run` only shows the changes, and `--yes` applies without asking.
+
+Both commands call `/api/w/{workspace}/workspaces/settings_document`, which you can also call with an admin [token](../../core_concepts/59_user_tokens/index.mdx).
 
 ## Slack integration
 

@@ -117,6 +117,7 @@ A role is a set of capabilities, edited from the role settings:
 | Apps | None / Compose / Full | Compose builds [full-code apps](../../full_code_apps/index.mdx), frontend code included, whose backend runnables are existing workspace scripts, flows or saved AI agents the member can read. Such an app is always deployed with [sandbox isolation](../../full_code_apps/8_sandbox_isolation/index.mdx). [Low-code apps](../../getting_started/7_apps_quickstart/index.mdx) need Full. |
 | Manage schedules | On / Off | Create, edit and delete [schedules](../1_scheduling/index.mdx) where folder permissions allow. Without it, members still see schedules but the server refuses any change, including through the API and the CLI. |
 | Manage triggers | On / Off | Create, edit and delete [triggers](../../triggers/index.mdx) where folder permissions allow. Without it, members still see triggers but the server refuses any change, including through the API and the CLI. |
+| Fork the workspace | On / Off | Create [workspace forks](../../advanced/20_workspace_forks/index.mdx#permissions-and-access). Unset, it is on only for a role that holds every capability above, so Operator cannot fork by default. |
 | Page visibility | On / Off per page | Show [Runs](../5_monitor_past_and_future_runs/index.mdx), [Schedules](../1_scheduling/index.mdx), [Resources](../3_resources_and_types/index.mdx), [Variables](../2_variables_and_secrets/index.mdx), [Assets](../52_assets/index.mdx), [Triggers](../../triggers/index.mdx), [Audit logs](../14_audit_logs/index.mdx), [Groups](../8_groups_and_folders/index.mdx#groups), [Folders](../8_groups_and_folders/index.mdx#folders) and [Workers](../9_worker_groups/index.mdx) in the UI. |
 
 Full flows or apps require Write code, since both can carry inline code.
@@ -155,7 +156,8 @@ This is available on every edition, for the default roles as well.
 On Enterprise Edition, a workspace can also add roles of its own with "Add workspace role".
 Capabilities left unset on such a role default to those of the Operator role.
 
-Role overrides are carried by [Git sync](../../advanced/11_git_sync/index.mdx) and [`wmill sync`](../../advanced/3_cli/sync.mdx) as the `role_overrides` key of `settings.yaml`, stated as a whole: a role the map omits loses its override.
+Role overrides are carried by [Git sync](../../advanced/11_git_sync/index.mdx) and [`wmill sync`](../../advanced/3_cli/sync.mdx) as the `role_overrides` key of `settings.yaml`, stated as a whole: a role the map omits loses its override, and a file without the key leaves the overrides untouched.
+With `--include-users`, the `role` of each `users/<email>.user.yaml` file is `admin` or the name of a workspace role, custom roles included, which must exist in the target workspace.
 The instance roles themselves are the `workspace_roles` [instance setting](../57_infrastructure_as_code/index.mdx#global-settings-fields).
 A role change can take up to two minutes to reach every server.
 

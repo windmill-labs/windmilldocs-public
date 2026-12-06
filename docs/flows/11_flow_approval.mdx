@@ -610,6 +610,16 @@ With input list_of_approvers taking as JavaScript expression `approvers`.
 	src="/videos/list_of_approvers.mp4"
 />
 
+### Check an approval step's state through the API
+
+To follow an approval step from outside the flow, for example from a dashboard or another script, call [`getApprovalStepDetail`](https://app.windmill.dev/openapi.html#/operations/getApprovalStepDetail) (`GET /api/w/{workspace}/jobs/flow/approval_step_detail/{job_id}/{step_id}`) with the flow run's id and the step's id.
+It works on any approval step of the run, not only the one the run is waiting on, and needs read access to the run.
+
+The response gives the step's `status` (`not_reached`, `skipped`, `failed`, `waiting`, `resumed`, or `not_resumed` when the run ended while waiting because it was denied, timed out or canceled), its approval settings, the approvals received and, while it waits, `can_approve` for the caller.
+Once the run finishes, `approvals` no longer includes the value each approver submitted.
+
+A step inside a [branch](./13_flow_branches.md) or [loop](./12_flow_loops.md) belongs to the branch's or iteration's run, so pass that run's id instead of the parent flow's.
+
 ## Slack approval step
 
 The Windmill [Python](../advanced/2_clients/python_client.md) and [TypeScript](../advanced/2_clients/ts_client.mdx) clients both have a helper function to request an interactive approval on Slack. An interactive approval is a Slack message that can be approved or rejected directly from Slack without having to go back to the Windmill UI.

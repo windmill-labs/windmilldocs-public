@@ -37,6 +37,18 @@ Click **Delete** on a specific entry or use **Empty trashbin** to permanently re
 
 Trashed items expire automatically after **3 days**. Expired items are permanently deleted by a background process. This retention period is not configurable.
 
+## CLI
+
+Workspace admins can also list, inspect and restore trashed items with the [Windmill CLI](../../advanced/3_cli/index.mdx):
+
+```bash
+wmill trash list [--kind <kind>] [--json]
+wmill trash get <id> [--json]
+wmill trash restore <ids...>
+```
+
+Permanent deletion and emptying the trashbin are only available from the UI and the API.
+
 ## API
 
 The trashbin API is available under `/api/w/{workspace}/trash/`:

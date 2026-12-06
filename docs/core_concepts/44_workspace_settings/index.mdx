@@ -24,6 +24,15 @@ Each workspace can be configured through the following sections:
 - Dependencies (under Advanced) - [Centralized dependency management](../55_workspace_dependencies/index.mdx) for scripts
 - [General](#general)
 
+## YAML mode
+
+Workspace admins can edit all workspace settings as one YAML document with the `YAML` toggle in the page header.
+The document has the layout of the `settings.yaml` file that [`wmill sync`](../../advanced/3_cli/sync.mdx) pulls and pushes with `--include-settings`, and the CLI reads and applies it with [`wmill workspace get-settings` and `apply-settings`](../../advanced/3_cli/workspace-management.md#workspace-settings).
+Settings are applied one after the other: if one fails, the ones applied before it are kept.
+
+Admins can also have the AI chat of [AI sessions](../69_ai_sessions/index.mdx) or an [MCP](../51_mcp/index.mdx) client read and change the settings.
+The AI never sees secret values, and the chat asks before applying a change, except in [Yolo](../69_ai_sessions/index.mdx#autonomy-and-plan-mode).
+
 ## General
 
 The General settings section provides basic workspace configuration options.

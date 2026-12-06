@@ -121,6 +121,7 @@ credentials to interact with the platform.
 | Name | Example of value | Description |
 |------|------------------|-------------|
 | WM_WORKSPACE | demo | Workspace id of the current script |
+| WM_ROOT_WORKSPACE | demo | Workspace id of the nearest [dev](../../advanced/26_dev_workspaces/index.mdx) or prod workspace at or above the current one: in a [fork](../../advanced/20_workspace_forks/index.mdx), the workspace it was forked from, skipping intermediate forks; otherwise equal to `WM_WORKSPACE` |
 | WM_TOKEN | q1E2qcLyO00yxioll7oph76N9CJDqn | Token ephemeral to the current script with equal permission to the \ permission of the run (Usable as a bearer token)" |
 | WM_EMAIL | demo@windmill.dev | Email of the user that executed the current script |
 | WM_USERNAME | ruben | Username of the user that executed the current script |

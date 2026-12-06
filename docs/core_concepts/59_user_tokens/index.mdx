@@ -186,7 +186,7 @@ Keep every worker and server on 1.822.0 or later: an older worker ignores the se
 Superadmins can cap how long user tokens live with the "Maximum token expiration (days)" [instance setting](../../advanced/18_instance_settings/index.mdx#maximum-token-expiration-days) (`max_token_expiration_days`), a whole number of days.
 Leave it empty for no limit.
 
-The limit applies to tokens created from Account settings, the [CLI](../../advanced/3_cli/index.mdx) (including browser login with `wmill workspace add`) and the API.
+The limit applies to tokens created from Account settings, the [CLI](../../advanced/3_cli/index.mdx) (including browser login with `wmill workspace add` and `wmill workspace login`) and the API.
 A token requested with no expiration, or with one past the limit, is created with the limit as its expiration instead of being refused.
 The limit is checked when a token is created or its expiration extended, so setting or lowering it does not change existing tokens.
 

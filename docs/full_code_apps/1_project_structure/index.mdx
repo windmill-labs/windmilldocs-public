@@ -38,9 +38,6 @@ The `raw_app.yaml` file is the main configuration file for a full-code app. It d
 ```yaml
 summary: "My dashboard app"
 
-# Optional: custom URL path (admin only)
-custom_path: "my-dashboard"
-
 # Optional: make the app publicly accessible (no login)
 public: false
 
@@ -59,12 +56,13 @@ data:
 The execution policy (including `triggerables` and `triggerables_v2`) is auto-generated at deployment time and does not need to be specified in `raw_app.yaml`.
 Its `execution_mode` comes from `public` and `guests`: `public: true` means `anonymous`, `guests: true` means `guest`, and neither means `publisher`.
 
+The app's custom URL is synced in a separate [workspace-specific file](../../advanced/3_cli/environment-specific-items.mdx#app-custom-paths), not in `raw_app.yaml`.
+
 ### Fields
 
 | Field | Type | Required | Description |
 |-------|------|----------|-------------|
 | `summary` | string | Yes | Short description of the app (max 1000 chars) |
-| `custom_path` | string | No | Custom URL path (admin only) |
 | `public` | boolean | No | Whether the app is publicly accessible without login ([public app](../../apps/8_public_apps.mdx)) |
 | `guests` | boolean | No | Whether the app is open to [guests](../../apps/13_guest_apps/index.mdx): an identity is required, a Windmill account is not |
 | `data.datatable` | string | No | [Datatable](../../core_concepts/11_persistent_storage/data_tables.mdx) name |

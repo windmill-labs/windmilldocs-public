@@ -188,6 +188,8 @@ cat dependencies/frontend.package.json
 - Lockfiles record specific dependency file versions
 - Updating dependency files triggers redeployment of dependent scripts
 
+A repo synced with the [CLI](../../advanced/3_cli/index.mdx) holds one identical lockfile per script; set [`dedupeLockfiles: true`](../../advanced/3_cli/wmill-yaml-reference.mdx#dedupelockfiles) in `wmill.yaml` to store it once per dependency file.
+
 ## Common patterns
 
 ### Team-based dependencies
