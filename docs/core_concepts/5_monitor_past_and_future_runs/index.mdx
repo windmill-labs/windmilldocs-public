@@ -51,6 +51,9 @@ The graph can represent jobs on their Duration (default) or by Concurrency, mean
 
 > Graphical view by concurrent jobs.
 
+Drag across either graph to zoom into a time range, which sets the datetime filter to it, and hold Ctrl while dragging to pan.
+On the Duration graph, clicking a point selects those runs in the table.
+
 ## Details per run
 
 Clicking on each run in the menu opens a run page where you can view the run's state, inputs, and success/failure reasons.
@@ -92,6 +95,21 @@ Share links are signatures rather than stored grants, so they have no expiry and
 
 Minting a public link is always recorded in the [audit logs](../14_audit_logs/index.mdx), as the `jobs.share_publicly` operation. On [Enterprise Edition](/pricing), workspace admins can control who is allowed to mint one with the [Restrict public run sharing](../56_protection_rulesets/index.mdx#restrict-public-run-sharing) protection rule. A [token](../59_user_tokens/index.mdx) restricted to specific tags cannot mint a public link at all, since an anonymous viewer carries no scope and the link could not keep that restriction on the run's steps.
 
+## Resolving failed and canceled runs
+
+Marking a failed or canceled run as resolved flags it as handled: it shows orange with a wrench icon, and the `Hide resolved runs` preset of the [filters](#filters) hides it.
+Resolution does not change the [job](../20_jobs/index.mdx) status, so [error handlers](../10_error_handling/index.mdx) and [critical alerts](../37_critical_alerts/index.mdx) still treat the run as failed.
+
+![Resolved run in the runs list](./resolved_runs_list.webp 'Resolved run in the runs list')
+
+> A resolved failure between two unresolved ones.
+
+Resolve a run with `Mark resolved` on its run page, by right-clicking it in the runs list, or with the `Resolve failed or canceled jobs` [batch action](#batch-actions).
+Windmill also resolves runs itself: a failure superseded by a successful retry attempt is resolved automatically, a successful manual re-run offers to resolve the original run, and a batch re-run resolves the runs it re-queues with the note `Re-run as <new job id>`.
+
+Only top-level runs can be resolved, not individual flow steps, and only by members whose [workspace role](../16_roles_and_permissions/index.mdx#workspace-roles) has Write code.
+Adding a note and recording who resolved a run require the [Enterprise Edition](/pricing).
+
 ## Filters
 
 You can adjust the level of details by picking playing with filters on:
@@ -100,7 +118,8 @@ You can adjust the level of details by picking playing with filters on:
 - **Metadata**: [Path](../16_roles_and_permissions/index.mdx#path) / [User](../16_roles_and_permissions/index.mdx#users) / [Folder](../8_groups_and_folders/index.mdx) / [Worker](../9_worker_groups/index.mdx) / [Concurrency key](../21_concurrency_limits/index.md#custom-concurrency-key) / [Labels](#jobs-labels)
 - **Kind**: All / Runs / Previews / Dependencies
 - **[Trigger kind](#trigger)**: Webhook / Schedule / HTTP route / Kafka / ... - can be negated to exclude a kind, for instance to hide all scheduled runs
-- **Status**: All / Success / Failure
+- **Status**: All / Running / Success / Failure / Canceled / Waiting / Suspended
+- **Resolution**: All / Unresolved only / Resolved only, to hide or isolate [resolved runs](#resolving-failed-and-canceled-runs)
 - **Skipped runs**: hidden by default, turn on `Show skipped` to include them. A run is skipped when an [early stop](../../flows/2_early_stop.md) set to the `Skipped` status ends it, when a flow-level early stop prevents it from running, or when a schedule's [dynamic skip](../1_scheduling/index.mdx#dynamic-skip-validation) handler does not return `true`. Use this to keep [scheduled polls](../../flows/10_flow_trigger.mdx#skip-runs-that-find-nothing) that find nothing off the Runs page
 - **Arguments**
 - **Results**
@@ -127,6 +146,11 @@ You can also filter by argument directly from a script / flow [deployed](../0_dr
 
 ![Filter by argument](./filter_by_argument.webp 'Filter by argument')
 
+## Columns and export
+
+The Columns button below the runs table adds optional columns, such as trigger kind, run as, worker and run ID.
+The Export button downloads the runs loaded in the table as CSV, JSON or XLSX, following the active filters and limited to the number of runs loaded per page (1000 by default).
+
 ## Jobs labels
 
 Labels allow to add static or dynamic tags to [jobs](../20_jobs/index.mdx) with property "wm_labels" followed by an array of strings.
@@ -149,10 +173,12 @@ When this option is enabled, manual executions of this script or flow are invisi
 
 ## Batch actions
 
-You can cancel or re-run multiple job runs at once. You can manually select them, or you can cancel or re-run all jobs matching current filters if you are admin.
+You can cancel, re-run or [resolve](#resolving-failed-and-canceled-runs) multiple job runs at once. You can manually select them, or you can cancel or re-run all jobs matching current filters if you are admin.
 
 When re-running jobs, you can set their inputs statically or with a JavaScript expression. By default, jobs re-run with the same arguments.
 You may choose to re-run the job on their original script version or the latest one. Flows can only run on their latest version.
+
+With the status filter set to `Failure` or `Canceled`, `Re-run all jobs matching filters` can re-run the matching jobs in batches, oldest first.
 
 In the example below, we choose to re-run the job on the latest version of the script. We use the original bannedAt value when available, but bannedAt was not defined in older versions, so we fallback to the job original scheduled date. We also transform the username by adding a `@` prefix.
 

@@ -479,3 +479,14 @@ If you modify the trigger's configuration (such as changing the runnable, retry 
 :::warning
 If your old runnable had a preprocessor, the new one should have one too (and vice versa), as the arguments format differs based on whether a preprocessor is present.
 :::
+
+## Modification history
+
+Schedules and triggers, except [integration triggers](#native-triggers), keep a history of the changes made to them.
+Open the history from the history icon in the editor of a deployed schedule or trigger: each entry shows who made the change, a field-level diff and its source (`ui`, `cli`, `api` for a token used directly, or `worker` when Windmill disabled the trigger itself after a failure).
+Renaming or deleting the script or flow a trigger points to is not recorded in the trigger's history.
+
+![Trigger history](./trigger_history_drawer.webp 'Trigger history')
+
+The same entries are returned by `GET /w/{workspace}/triggers_history/list`, filtered by `trigger_kind` and `path`.
+You only see the history of triggers you can read, and a [scoped token](../core_concepts/59_user_tokens/index.mdx#token-scopes) also needs the read-only `triggers_history` domain.

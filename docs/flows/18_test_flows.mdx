@@ -115,6 +115,10 @@ Under [Cloud plans & Self-Hosted Enterprise Edition](/pricing), this feature is 
 
 ![Restart deployed flow](../core_concepts/23_instant_preview/restart_flow_2.webp 'Restart deployed flow')
 
+When a deployed flow is canceled because its worker died between two steps, for example by running out of memory, the cancellation reason names the step to restart from.
+Restarting from that step reuses the iterations or branches that already completed, unless it is the flow's last step or carries a stop or skip condition, an approval or a sleep.
+Raise the worker's memory first, or the restart can run out of memory again.
+
 ### Test this step
 
 <video
