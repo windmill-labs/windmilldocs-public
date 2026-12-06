@@ -474,6 +474,34 @@ Resource-level `headers` are applied after the instance-wide `AI_HTTP_HEADERS` e
 
 A local model served through Custom AI is usually missing from Windmill's built-in list of context windows: set its real one in [model context windows](#model-context-windows).
 
+The `customai` resource also accepts a `request_overrides` object that changes the chat completions body Windmill sends, per model.
+Use it for OpenAI-compatible endpoints (vLLM, llama.cpp, LiteLLM, ...) that need a field Windmill does not send, or that switch reasoning with their own field rather than `reasoning_effort` (for example Qwen on vLLM, which takes `chat_template_kwargs.enable_thinking`).
+
+```json
+{
+  "base_url": "https://my-gateway.example.com/v1",
+  "api_key": "sk-...",
+  "request_overrides": {
+    "qwen3": {
+      "body": { "top_k": 20 },
+      "reasoning": {
+        "none": { "chat_template_kwargs": { "enable_thinking": false } },
+        "high": { "chat_template_kwargs": { "enable_thinking": true } }
+      }
+    },
+    "*": { "body": { "seed": 7 } }
+  }
+}
+```
+
+Entries are keyed by model id, and `*` covers any model with no entry of its own.
+For each model, `body` is a [JSON Merge Patch](https://datatracker.ietf.org/doc/html/rfc7396) merged into every request, so a `null` removes a field Windmill would otherwise send.
+`reasoning` maps a [reasoning effort](../54_ai_agents/index.mdx#reasoning-effort) level to the patch sent in place of `reasoning_effort`.
+The levels are `none` (what the picker's `off` sends), `low`, `medium` and `high`; a level with no entry sends nothing about reasoning, and the picker's `Model default` sends no effort at all.
+
+An override cannot change `model`, `messages`, `stream` or `tools`, and a patch that tries to, or a malformed value, fails the run with a message.
+An output limit already in the request (`max_tokens`, `max_completion_tokens` or `max_output_tokens`) is kept, so an override cannot raise the per-model cap from [model output limits](#model-output-limits); it can only set one where Windmill sends none.
+
 #### Azure OpenAI (`azure_openai`) and Azure AI Foundry (`azure_foundry`)
 
 Both providers use the same Azure conventions: they authenticate with the `api-key` header and require a `base_url` on the resource (Windmill builds the Azure-style request path from it).

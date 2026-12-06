@@ -62,6 +62,7 @@ Reasoning effort is supported on the following providers. Whether a given model 
 - OpenRouter
 - DeepSeek
 - Mistral
+- Custom AI: the picker always offers `off`/`low`/`medium`/`high`, and the resource's [`request_overrides`](../22_ai_generation/index.mdx#custom-ai-customai) translate the chosen level into the endpoint's own field. A level the overrides do not map sends nothing about reasoning.
 
 Reasoning consumes additional tokens, which are billed and counted in the step's [token usage](#usage-optional). When a flow with reasoning enabled is run in [chat mode](#chat-mode), the model's thinking is streamed into a collapsible "Thinking" box in the chat interface while the step runs.
 
