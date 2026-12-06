@@ -206,6 +206,20 @@ Windmill can store secrets in [AWS Secrets Manager](https://aws.amazon.com/secre
 
 The migration and fail-closed semantics are identical to the Vault and Azure Key Vault backends.
 
+### Generic HTTP store backend
+
+Windmill can read secrets from any secret store with an HTTP API, authenticated with a static header, a bearer token file (such as a Kubernetes projected token) or a TLS client certificate.
+This backend is read-only: Windmill never writes to the store, so values are managed with the store's own tooling.
+
+- To reference a secret, create a secret variable with an empty value. Windmill reads it from the store, at a key derived from the workspace id and the variable path, each time the variable is used.
+- Saving a non-empty value is refused, and deleting the variable only removes the reference.
+- Renaming or moving a reference is refused, and so are renaming or offboarding a user who owns references under `u/<username>/` and changing the id of a workspace that holds references.
+- Secrets already encrypted in the database, and OAuth tokens Windmill refreshes, keep working from the database.
+- In a [forked workspace](../../advanced/20_workspace_forks/index.mdx), references read the keys of the fork's own workspace id.
+
+Token, certificate and CA files are read from disk, so mount them on every server and worker.
+Secrets only migrate from this store to the database, since Windmill cannot write to it, and reads fail rather than fall back to the database when the store is unreachable.
+
 ### Vault secret references
 
 On Enterprise Edition, a variable can read its value from an existing [HashiCorp Vault](https://www.vaultproject.io/) secret instead of storing it in Windmill.

@@ -45,6 +45,7 @@ wmill workspace add [workspace_name] [workspace_id] [remote]
 
 You can login to the workspace with a token or directly from browser.
 A browser login creates a [token](../../core_concepts/59_user_tokens/index.mdx) that expires after 30 days by default; to replace it, [sign in again](#sign-in-again).
+The browser login opens the Windmill UI on the remote, so pass `--token` when the remote is an [API base url](../18_instance_settings/index.mdx#api-base-url) that does not serve the UI.
 
 The new workspace will automatically be [switched](#switch-workspaces) to.
 

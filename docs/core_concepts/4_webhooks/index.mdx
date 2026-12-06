@@ -41,6 +41,8 @@ version of the Script/Flow and the other one with just a hash, i.e. `/h/<hash>`,
 hiding potentially sensitive information and always corresponding to that
 version of the script, even with overwrites.
 
+To show another host in these urls, for an API behind a gateway, set an [API base url](../../advanced/18_instance_settings/index.mdx#api-base-url) ([Enterprise Edition](/pricing)).
+
 #### Version-pinned webhooks (flows)
 
 Flows additionally expose version-pinned webhook endpoints that target a specific flow version by its numeric version ID instead of the latest deployment. They use the `fv/<version>` path segment and are available in the Triggers tab of the flow:

@@ -115,7 +115,7 @@ You can pick the Slack pre-set schedule error handler or define your own.
 
 Configure automatic error handling for workspace-level errors (e.g. scheduled job failures, trigger failures without their own error handlers). Choose from built-in notification options or define custom error handling logic.
 
-Configure workspace error handlers from **Workspace Settings > Error Handler** tab. The system supports four types of error handlers:
+Configure workspace error handlers from **Workspace Settings > Error Handler** tab. The system supports five types of error handlers:
 
 ### Slack error handler
 
@@ -153,6 +153,17 @@ Send error notifications via email to specified recipients.
 - Specify email addresses to receive error notifications
 - Only available on Self-Hosted instances (not available on Cloud)
 - Requires SMTP configuration
+
+### Instance alerts
+
+Report failed jobs to the [critical alert channels](../37_critical_alerts/index.mdx#critical-alert-channels) (Slack, Teams and email) a superadmin configured in instance settings, instead of running a handler.
+The report goes to the channels only, not to the instance critical alert feed.
+
+**Configuration:**
+- Enterprise Edition, self-hosted only (not available on Cloud)
+- Not available on [forked workspaces](../../advanced/20_workspace_forks/index.mdx)
+- Cancelled jobs are not reported
+- At most one alert per workspace every 60 seconds, which counts the failures in between
 
 ### Custom error handler
 

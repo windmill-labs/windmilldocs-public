@@ -102,6 +102,8 @@ agent_workload_identity_issuers:
 
 Only RS*, PS* and ES* signatures are accepted, and `exp`, `nbf`, `iss` and `aud` are enforced. Refused tokens get a 401; the server log says why, and outcomes are recorded in the audit logs (`agent_workers.workload_identity_accepted` / `_refused`).
 
+Running agents pick up changes to this setting within a minute, without a restart, though the worker group and tags shown on the Workers page stay the ones resolved at startup until the agent restarts.
+
 On the agent, set `AGENT_IDENTITY_TOKEN_FILE` instead of `AGENT_TOKEN`. The file is re-read on every request, so a rotated token is picked up immediately. On Kubernetes, mount a projected token for the `windmill` audience:
 
 ```yaml

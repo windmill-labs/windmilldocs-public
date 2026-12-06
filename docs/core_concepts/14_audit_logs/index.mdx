@@ -131,7 +131,9 @@ Audit events are emitted at `INFO`, so if you lower the log level, keep them wit
 
 Changes to [instance settings](../../advanced/18_instance_settings/index.mdx) are recorded as `global_settings.update` and `global_settings.delete` with the setting name as the resource, and the new value only when it is a boolean or a number.
 [Worker group](../9_worker_groups/index.mdx) changes are recorded as `worker_config.update` and `worker_config.delete`, and license key renewal, custom instance database setup or drop and secret backend migrations as `settings.*` operations.
-Settings applied by [`windmill sync-config` or the Kubernetes operator](../57_infrastructure_as_code/index.mdx), or written by Windmill itself, are not recorded.
+Settings and worker group configs applied by [`windmill sync-config` or the Kubernetes operator](../57_infrastructure_as_code/index.mdx) are recorded the same way, under the user `instance_config_sync` and with a `source` parameter of `sync-config` or `operator`.
+When audit events are [exported through OpenTelemetry](#exporting-audit-events-through-opentelemetry), these come from the sync process itself, under the service name `windmill-sync-config` or `windmill-operator`.
+Settings written by Windmill itself are not recorded.
 
 ## SCIM and SSO operations
 

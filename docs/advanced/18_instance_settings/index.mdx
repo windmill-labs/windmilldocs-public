@@ -85,6 +85,12 @@ The base URL is the public base url of the instance.
 
 If the base URL is not set correctly, some server-side generated URLs like resume URLs will be incorrect. Additionally, [OAuth and SSO](#authoauth) functionalities will not work properly.
 
+### API base url
+
+Base url shown for the endpoints external clients call (webhooks, HTTP routes, push trigger endpoints, the CLI and the MCP server), for an API served on another domain or behind a gateway.
+It is [Enterprise Edition](/pricing) only: turn on 'The API is served on a different url than the UI' under [Base url](#base-url) to set it, and pick the surfaces it applies to (`api_base_url_applies_to` in [declarative instance config](../../core_concepts/57_infrastructure_as_code/index.mdx#global-settings), all surfaces when unset).
+A GCP or Azure push trigger keeps the endpoint it registered with the cloud provider until it is saved again.
+
 ### WebSocket base url
 
 Optional override for the base URL used by the frontend to open WebSocket connections to the LSP, debugger, and multiplayer services. When empty, WebSocket connections fall back to the current `window.location` (same host as the page).
@@ -221,6 +227,12 @@ See [Maximum token expiration](../../core_concepts/59_user_tokens/index.mdx#maxi
 When enabled, the [MCP](../../core_concepts/51_mcp/index.mdx) endpoints refuse a token passed as a `?token=` query parameter, which would otherwise end up in browser history and proxy logs.
 MCP clients then sign in through [OAuth](../../core_concepts/51_mcp/index.mdx#connect-with-oauth) or send the token in an `Authorization` header.
 It is off by default, and existing MCP URLs that carry a token stop working once it is enabled.
+
+### Announcement banner
+
+Message shown above every page of the instance, for example for a maintenance window, with an optional severity and link ([Enterprise Edition](/pricing) only).
+Users can dismiss it unless you turn that off, and editing the message shows it again.
+Any authenticated user can read the `instance_banner` setting, so keep the message and link free of anything the whole instance should not see.
 
 ### Instance object storage
 
@@ -881,7 +893,7 @@ Click **Run Diagnostics** to execute a set of lightweight, read-only queries aga
 | **Database Size** | Total database size and top 15 tables by size |
 | **Job Retention** | Oldest completed job age vs configured `retention_period_secs`, total completed job count. Green if cleanup is keeping up, yellow/red if jobs are accumulating beyond the retention window |
 | **Large Job Results** | Top 10 largest `result` payloads (by `pg_column_size`) among recently scanned jobs, plus average result size. Only results > 1 KB are listed |
-| **Connection Pool** | SQLx pool size, idle connections, max connections, and active PostgreSQL connections from `pg_stat_activity`. Green below 80% utilization, yellow below 95%, red at 95%+ |
+| **Connection Pool** | SQLx pool size, idle connections, max connections, and active PostgreSQL connections from `pg_stat_activity`, plus a recommended `max_connections` for the database based on the live workers. Green below 80% utilization, yellow below 95%, red at 95%+ |
 | **Table Maintenance** | Top 15 tables by dead tuples with dead/live ratio, last autovacuum and autoanalyze timestamps. Red when dead tuple ratio exceeds 30% |
 | **Slow Queries** | Top 10 queries by mean execution time from `pg_stat_statements`. If the extension is not installed, a message suggests enabling it |
 | **Datatables** | Instance-stored datatables with per-table size and estimated row count from `pg_class` |

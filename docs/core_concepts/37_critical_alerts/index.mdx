@@ -15,7 +15,7 @@ If the node it which it runs halt suddenly (such as a power loss), then the [job
 Critical alerts are generated under the following conditions:
 
 - [Job](../20_jobs/index.mdx) is re-run after a crash (can be silenced with ["Mute zombie job restart alerts"](../../advanced/18_instance_settings/index.mdx#mute-zombie-job-restart-alerts) in instance settings).
-- [License key](../../enterprise/1_plans_details/index.mdx#using-the-license-key-self-host) does not renew.
+- [License key](../../enterprise/1_plans_details/index.mdx#using-the-license-key-self-host) does not renew, or has expired. An online key renews itself daily, so an expired one usually means an outdated key set from outside Windmill (environment variable, CI pipeline or Kubernetes manifest) overrides it on every restart: update the key there.
 - [Workspace error handler](../10_error_handling/index.mdx#workspace-error-handler) fails.
 - Number of running workers in a group falls below a specified threshold (has to be configured in the [worker group](../9_worker_groups/index.mdx) config).
 - Number of [jobs waiting in queue](../9_worker_groups/index.mdx#queue-metric-alerts) is above a threshold for more than a specified amount of time.
