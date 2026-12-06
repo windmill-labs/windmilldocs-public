@@ -1,0 +1,54 @@
+---
+title: Recordings
+description: How do I record and replay a run in Windmill? Save a script, flow or pipeline run, or a full-code app session, as a JSON file and replay it offline.
+---
+
+import DocCard from '@site/src/components/DocCard';
+
+# Recordings
+
+A recording saves one run of a [script](../../script_editor/index.mdx), [flow](../../flows/1_flow_editor.mdx) or [data pipeline](../63_pipelines/index.mdx), or one session of a [full-code app](../../full_code_apps/index.mdx), as a single JSON file.
+Replaying it shows the run step by step, with each step's arguments, logs and results, without re-running anything.
+
+A recording is self-contained: it plays after the job is deleted, on another instance, and for someone with no access to your workspace.
+Windmill keeps no copy of it; you download the file and host or share it yourself.
+
+## Recording
+
+- Script: in the [script editor](../../script_editor/index.mdx), pick `Test & record` from the dropdown at the top right of the test panel. A download button appears once the run completes.
+- Flow: in the [flow editor](../../flows/1_flow_editor.mdx), pick `Test flow & record` from the `⋮` menu, then download the recording when the run ends. Sub-jobs of branches, loops and subflows are included.
+- Pipeline: on a [pipeline](../63_pipelines/index.mdx) page, pick `Record next run` from the `⋮` menu. The next run is captured, then `Download last recording` appears in the same menu. Pipeline recordings also hold the asset graph and up to 100 rows of each [DuckLake](../11_persistent_storage/ducklake.mdx) and [data table](../11_persistent_storage/data_tables.mdx) asset the run wrote.
+- Full-code app: in the [app editor](../../full_code_apps/6_ui_editor/index.mdx), pick `Record demo` from the `⋮` menu, then use the app. Each interaction becomes a step showing the page before it and the page once the app settled, including the answer of any backend runnable it triggered. The app must be deployed, and an app with [sandbox isolation](../../full_code_apps/8_sandbox_isolation/index.mdx) cannot be recorded.
+
+Run recordings embed the arguments, results, logs and code verbatim, with nothing redacted, so review the file before sharing it.
+App recordings capture what was on screen: password inputs are masked, and any element marked with the `data-wm-no-record` attribute is left out of every step.
+
+```tsx
+<div data-wm-no-record>{customer.ssn}</div>
+```
+
+## Replaying
+
+Every instance serves a public `/replay` page that needs no login and can be embedded in an iframe.
+Open a recording file there, or point the page at a hosted one with `?src=`:
+
+```
+https://<your-instance>/replay?src=https://example.com/my-run.json
+```
+
+The hosted file must be readable cross-origin (CORS), and recordings over 100 MB are refused.
+
+When [publishing a folder to the Hub](../../misc/1_share_on_hub/index.md#projects), the "Record demos" step saves recordings on the Hub page so visitors can watch the project run before forking it.
+
+<div className="grid grid-cols-2 gap-6 mb-4">
+	<DocCard
+		title="Pipelines"
+		description="Build and run data pipelines on Windmill."
+		href="/docs/core_concepts/pipelines"
+	/>
+	<DocCard
+		title="Full-code apps"
+		description="Build apps with React, Svelte or Vue and Windmill backend runnables."
+		href="/docs/full_code_apps"
+	/>
+</div>

@@ -285,10 +285,11 @@ Mount consumers read-only: a consumer that mounts with `volume:` is itself a pro
 Open the folder and select the pipeline view to see the graph ([the example above](#an-end-to-end-example) shows it for `f/ecommerce`). Script nodes are connected to the assets they read and write, so you can see the full lineage at a glance: schedule nodes at the top, run-count and `daily` badges on scripts, test and column badges on write edges, a bell-off badge on a [muted](#muting-a-read-edge) read edge (read but not cascaded on), and dashed ƒ edges from macro libraries to their consumers. From any node you can run a single step or a step and everything downstream of it, and the [Activity panel](#an-end-to-end-example) streams live run status as a cascade progresses.
 
 The page has two modes: view, the read-only default showing the deployed pipeline, and edit, where your unsaved drafts overlay the deployed graph. Running does not require edit mode: the Run pipeline button in the header is available in both (it runs every step in dependency order, roots first, cascading downstream), and the node-level Run + downstream and [bounded selective runs](#selective-execution-run-up-to-here) work from view mode too. A view-mode run targets the deployed version of each script; an edit-mode run covers the displayed graph, drafts included.
+`Record next run` in the header's `⋮` menu captures the next run as a [recording](../71_recordings/index.mdx) you can replay offline.
 
 Selecting a node opens its details pane: source and annotations for a script, and for a materialized asset its [partition grid](./materialization.mdx#partition-status-and-backfill), [captured schema](./materialization.mdx#schema-capture) and [column lineage](./materialization.mdx#column-level-lineage). When a selected script declares inputs, a compact arguments form appears under the Test button so the run can be parameterized before launching it from the graph. A `// partitioned` producer gets a dedicated [partition picker](./partitioning.mdx#the-partition-picker) here instead of a bare text field.
 
-Pipelines are first-class items on the home page and in search: each pipeline shows as a single entry (member scripts are folded into it), including pipelines that only exist as a draft. They can also be built and edited from the [AI chat](../22_ai_generation/index.mdx): when a pipeline editor is open, the chat gains tools to read the graph and build, edit, remove or test pipeline steps; changes apply as ordinary unsaved drafts, like in the flow and script editors. Building pipelines from [AI session](../69_ai_sessions/index.mdx) chats is disabled while pipelines are in alpha.
+Pipelines are first-class items on the home page and in search: each pipeline shows as a single entry (member scripts are folded into it), including pipelines that only exist as a draft. They can also be built and edited from the [AI chat](../22_ai_generation/index.mdx): when a pipeline editor is open, the chat gains tools to read the graph and build, edit, remove or test pipeline steps; changes apply as ordinary unsaved drafts, like in the flow and script editors. Building pipelines from [AI session](../69_ai_sessions/index.mdx) chats is in alpha.
 
 ### Selective execution (run up to here)
 
@@ -380,6 +381,17 @@ Besides asset writes, a step can be triggered by a native [trigger](../../trigge
 If a `// on <kind>` marker has no matching trigger yet, the pipeline graph shows a placeholder node you can click to create one (for a schedule, that is where you set the cron).
 
 A `data_upload` entry point has no trigger to create: clicking the node opens the target script's run form with an auto-generated S3 file picker. Because these scripts declare a required input (an uploaded file or a JSON payload), you must stage that input before the pipeline can run - pick the file (or fill the form) and the node turns green with a checkmark to mark it ready. The **Run pipeline** button is gated on every `data_upload` entry being green: if any still need data, clicking it shows a toast and focuses the first unstaged node instead of launching a run that would immediately fail on the empty argument. Once all entries are staged, the run proceeds with the data you provided.
+
+The uploaded file reaches the script as an [`S3Object`](../38_object_storage_in_windmill/index.mdx) argument, for example `def main(file: wmill.S3Object)` in Python.
+In DuckDB, declare it with `-- $file (s3object)`, so one node can ingest the upload and [materialize](./materialization.mdx) it:
+
+```sql
+-- pipeline
+-- on data_upload
+-- materialize ducklake://main/raw_uploads
+-- $file (s3object)
+SELECT * FROM read_csv($file)
+```
 
 ```ts
 // pipeline
