@@ -460,6 +460,8 @@ We provide an example repo for syncing with Windmill:
 
 Instances can be cloned with Windmill CLI. This is useful for instance migration or for setting up a new (prod) instance with the same configuration as an existing one.
 
+Instance commands need a [token](../../core_concepts/59_user_tokens/index.mdx#create-a-token) that works in all workspaces and carries [superadmin rights](../../core_concepts/59_user_tokens/index.mdx#admin-rights): turn on Superadmin rights when logging in from the browser, or create one with `wmill token create --all-workspaces --superadmin`.
+
 ### Pulling an instance
 
 To pull instance users, groups, settings and configs (=worker groups+SMTP) from the instance use `wmill instance pull`.

@@ -85,7 +85,7 @@ wmill user remove example@example.com
 The wmill user create-token command allows you to create an authentication token for a user. This token can be used for subsequent authenticated requests to the API server.
 
 ```bash
-wmill user create-token [--email <email:string> --password <password:string>]
+wmill user create-token [--email <email:string> --password <password:string>] [--admin] [--superadmin]
 ```
 
 There are two ways to create a token:
@@ -98,6 +98,7 @@ There are two ways to create a token:
 - Option 2: Already logged in:
   If you are already logged in, you can run the command without providing email and password.
   The command will use your existing authentication credentials to create a token and display it.
+  The token carries your [admin and superadmin rights](../../core_concepts/59_user_tokens/index.mdx#admin-rights) only if you pass `--admin` or `--superadmin`.
 
 The command will display the generated token, which can be used for subsequent authenticated requests. Note that the token is not stored locally.
 

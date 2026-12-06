@@ -30,7 +30,10 @@ You can generate tokens from the **Account settings** menu. Open it by clicking 
 1. Enter a **label** to identify the token (labels help distinguish tokens in the list).
 2. Optionally set an **expiration date**.
    If your instance sets a [maximum token expiration](#maximum-token-expiration), the expiration can't go past it.
-3. Click **New token** to create a token with full access, or enable **Limit token permissions** to restrict the token to specific scopes.
+3. Under **Works in**, pick the workspace the token is bound to, or **All workspaces (instance-wide)** for a token that also reaches instance-level endpoints, as the CLI's [instance commands](../../advanced/3_cli/sync.mdx#cloning-an-instance) need.
+4. Optionally turn on [admin rights](#admin-rights), or **Restrict to specific scopes** to limit the token to the [scopes](#token-scopes) you pick, then click **New token**.
+
+Through the API, `POST /api/users/tokens/create` binds the token to the workspace named in `workspace_id`; a token created without it works in every workspace you are a member of.
 
 :::caution
 
@@ -40,7 +43,7 @@ You can only see the token once, when it is created. Make sure to store it secur
 
 ## Token scopes
 
-By default, tokens inherit the full permissions of the user who created them, except their [admin rights](#admin-rights). By enabling the **Limit token permissions** toggle, you can restrict a token to only the actions and resources it needs.
+By default, tokens inherit the full permissions of the user who created them, except their [admin rights](#admin-rights). By enabling the **Restrict to specific scopes** toggle, you can restrict a token to only the actions and resources it needs.
 
 ![Scope selector](./scope_selector.webp 'Scope selector')
 
