@@ -37,6 +37,8 @@ Automatic username creation derives a stable, instance-wide username from each u
 
 A more common way to add users is to use [SSO/OAuth](#authoauth).
 
+The Edit button of a user also changes their email, keeping the account with its username, role, workspace memberships and [tokens](../../core_concepts/59_user_tokens/index.mdx).
+
 For each user, you can see Email, Auth (manually-set password or Auth methods), Name, and Role (User or [Superadmin](../../core_concepts/16_roles_and_permissions/index.mdx#superadmin)).
 
 You can also toggle on 'Recently active only' to only show users who have performed at least one action in the last 30 days. Only those users are counted in our [Pricing](/pricing). When enabled, the table also displays each user's Kind: Admin, Developer, or Operator only when none of their [workspace roles](../../core_concepts/16_roles_and_permissions/index.mdx#workspace-roles) can write code. A role that composes flows or apps without writing code shows as Operator only but still consumes a full seat. 

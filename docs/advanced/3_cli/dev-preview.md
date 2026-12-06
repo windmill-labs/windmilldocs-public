@@ -75,6 +75,7 @@ wmill script preview <path> [options]
 | `-d, --data <data>`| Inputs as a JSON string, `@filename`, or `@-` for stdin.          |
 | `-s, --silent`     | Only output the final result (no logs, useful for scripting).     |
 | `--tag <tag>`      | Override the [worker tag](../../core_concepts/9_worker_groups/index.mdx#set-tags-to-assign-specific-queues) the preview is dispatched to, instead of the script's default tag. Useful to test changes on specific workers (for example dev workers) before deploying. |
+| `--on-behalf-of <identity>` | Run the preview as another user or group (an email, `u/<username>` or `g/<group>`) instead of yourself. Requires admin or `wm_deployers`, see [previews](../../core_concepts/16_roles_and_permissions/index.mdx#previews). |
 
 ### Examples
 
@@ -102,7 +103,8 @@ wmill flow preview <path> [options]
 
 ### Options
 
-Same `-d, --data`, `-s, --silent`, and `--tag` options as `script preview`. `--tag` overrides the [worker tag](../../core_concepts/9_worker_groups/index.mdx#set-tags-to-assign-specific-queues) the preview is dispatched to (and is threaded through to individual steps when combined with `--step`).
+Same `-d, --data`, `-s, --silent`, `--tag` and `--on-behalf-of` options as `script preview`. `--tag` overrides the [worker tag](../../core_concepts/9_worker_groups/index.mdx#set-tags-to-assign-specific-queues) the preview is dispatched to (and is threaded through to individual steps when combined with `--step`).
+`--on-behalf-of` is refused with `--step` on a step that runs another flow.
 
 ### Example
 

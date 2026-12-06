@@ -39,6 +39,12 @@ Apps that already admit guests can still be redeployed.
 
 When enabled, only workspace admins and bypass users can copy a [public link to a run](../5_monitor_past_and_future_runs/index.mdx#share-a-run), which is readable by anyone without logging in. The read-only link for workspace members stays available to everyone. Public links minted before the rule was enabled keep working, so enable it before handing out links you may want to keep private.
 
+#### Require SSO
+
+When enabled, members must sign in through [SSO](../../advanced/27_setup_oauth/index.mdx): a user who signs in with a password cannot be added, invited or auto-added to the workspace, and no member can be switched to a password login.
+It holds workspace admins too: only service accounts and bypass users are exempt.
+Members who already sign in with a password keep their access.
+
 ## Creating a protection ruleset
 
 1. Navigate to **Workspace Settings** > **Protection Rulesets**

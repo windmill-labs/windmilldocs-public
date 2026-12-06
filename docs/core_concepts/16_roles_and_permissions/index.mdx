@@ -300,6 +300,12 @@ For **apps**, run on behalf of is always enabled: app executions always use the 
 
 **Schedules and triggers** work in a similar manner: they use the `edited_by` user as the owner of the executions they create.
 
+### Previews
+
+When an admin or a member of `wm_deployers` tests a script, flow or app in the editor, the test runs as its run-on-behalf-of identity, like the deployed run (except an app in viewer [execution mode](../../apps/3_app-runnable-panel.mdx#policy)).
+Other users test as themselves.
+Running a preview as someone else through `on_behalf_of` on the preview API or [`--on-behalf-of`](../../advanced/3_cli/dev-preview.md#wmill-script-preview) in the CLI needs the same rights and a [role](#workspace-roles) that can write code.
+
 ## Permission compartmentalization with virtual users
 
 By combining the run on behalf of mechanism with dedicated users, you can implement fine-grained permission compartmentalization. Instead of running everything as a single admin or shared account, create users scoped to specific logical modules. For example:
