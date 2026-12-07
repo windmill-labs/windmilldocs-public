@@ -33,6 +33,9 @@ In [instance settings as code](../../core_concepts/57_infrastructure_as_code/ind
 An identity provider that requires PKCE (for example a Keycloak client with PKCE method S256) rejects a login without it with `Missing parameter: code_challenge_method`.
 Turn it off only if your provider rejects logins that carry a code challenge.
 
+By default, logging out of Windmill ends only the Windmill session, so a user still signed in to the provider is logged straight back in by the next SSO login.
+To sign them out of the provider too, set the provider's optional "Provider sign-out URL" to its OIDC `end_session_endpoint` (the `logout_url` field of its entry in the `oauths` setting) and allow `<your Windmill URL>/user/login` as a post-logout redirect URI in the provider.
+
 On [Enterprise Edition](/pricing), an OIDC provider that returns a groups claim in its userinfo response can also drive membership in [instance groups](../../core_concepts/8_groups_and_folders/index.mdx#instance-groups) linked to an IdP group at each login: see [login-time group sync](../28_saml_and_scim/index.mdx#login-time-group-sync-from-the-idp-groups-claim).
 
 For an OIDC provider, Windmill reads the user's email from the `email` userinfo claim and the username of a new account from `preferred_username`.
