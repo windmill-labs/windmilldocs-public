@@ -38,6 +38,18 @@ Publishing a type's own definition - its schema and description - is a separate,
 
 ![Resource dependencies drawer](./hub_project_resource_dependencies.png.webp "Export type definition toggle in the Resource dependencies drawer")
 
+### Import a project
+
+A project's Hub page opens the import wizard on your Windmill instance.
+It asks whether the project goes into a new workspace or one you already have, then imports its items into a folder named after the project, which you can change when importing into an existing workspace.
+
+From inside a workspace, its home page lists the same projects: "Start from a template" on an empty workspace, or New > Import > "Import a hub project".
+These import into the current workspace, in a folder named after the project.
+
+When the project needs credentials or [data tables](../../core_concepts/11_persistent_storage/data_tables.mdx) the workspace does not have yet, a last "Set up" step lists them.
+
+When the workspace already holds a filled resource of the same type, filling a credential offers to use it instead, and the imported items are rewritten to read that resource.
+
 ## Scripts
 
 Currently [Windmill Hub][wm-hub] supports TypeScript (Deno and Bun), Python 3, Go or Bash scripts.

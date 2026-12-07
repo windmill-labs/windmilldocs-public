@@ -24,7 +24,7 @@ A dev workspace is a special kind of fork. Compared to an ordinary fork:
 - **No `wm-fork-` prefix**: a dev workspace keeps a plain, git-branch-safe workspace ID that you choose, instead of the auto-generated `wm-fork-` ID. An ordinary fork is still prefixed.
 - **One per workspace, chainable**: a workspace has at most one active dev workspace, but a dev workspace can itself be paired with one - see [chained dev workspaces](#chained-dev-workspaces).
 - **Its own job tags**: because its id is one you chose, `$workspace` in a [job tag](../../core_concepts/9_worker_groups/index.mdx#dynamic-tag) resolves to the dev workspace itself, so it can have its own workers. An ordinary fork resolves to its nearest named ancestor instead. With [dev workspace isolation](../../core_concepts/9_worker_groups/index.mdx#dev-workspace-isolation) on, the jobs of dev workspaces and forks run only on the worker groups serving them.
-- **Identified as dev**: dev workspaces show a badge carrying their [environment label](#environment-labels), sort ahead of ordinary forks in the workspace menu, auto-expand under their prod workspace, and are labelled "\<Label\> workspace of \<prod\>".
+- **Identified as dev**: dev workspaces show a badge carrying their [environment label](#environment-labels), sort ahead of ordinary forks in the workspace menu, sit beside their prod workspace as a "Production" / "\<Label\>" pair on the workspace selection page (instead of in its fork list), and are labelled "\<Label\> workspace of \<prod\>".
 
 Promotion is reviewed, never automatic: through the [Compare & Deploy](#promoting-changes-to-prod) flow, or as per-item pull requests with [Promote to prod via Git](#promote-to-prod-via-git). Auto-sync from dev to prod is not available.
 
@@ -167,9 +167,9 @@ When a workspace-specific item exists on only one side, the **Workspace-specific
 
 ## AI chat sessions
 
-[AI sessions](../../core_concepts/69_ai_sessions/index.mdx) are aware of dev workspaces. The session "Acting on" picker shows the "dev" badge on dev workspaces. A new session defaults to the workspace you are currently in, and steers to the dev workspace only when you are in a prod workspace you cannot deploy to (read from the prod workspace's own protection rules, with admin bypass recognized).
-
-The "Create new fork" entry defaults to **Fork from \<dev\>**; an admin-only **Fork from \<root\>** entry appears when you can fork the root workspace. Options you cannot use are hidden, and persistent dev workspaces are never offered for deletion.
+[AI sessions](../../core_concepts/69_ai_sessions/index.mdx) are aware of dev workspaces. A new session acts on the workspace you are in.
+In a prod workspace whose protection rules turn off direct changes, a session cannot build there and offers "Switch to \<dev\> (dev)" before its first message, or "New session in \<dev\> (dev)" after it.
+"Work in fork" in the session composer forks the dev workspace instead of prod when the prod workspace's protection rules turn off forking.
 
 The session's system prompt also tells the AI when it operates in a dev workspace rather than an ephemeral fork or the live workspace, so it presents deploys as landing in dev, pending promotion to prod - see [AI sessions](../../core_concepts/69_ai_sessions/index.mdx#sessions-workspaces-and-forks).
 

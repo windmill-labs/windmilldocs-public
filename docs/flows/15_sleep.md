@@ -43,12 +43,11 @@ And many more use cases.
 
 Within a [flow](../getting_started/6_flows_quickstart/index.mdx), pick the step **after which** you want to suspend:
 
-- go to `Advanced`
-- click on `Sleep`
+- go to the step's [`Run settings`](./3_editor_components.mdx#run-settings) tab
+- toggle `Sleep after step` on
 - set the duration of the pause
-- toggle on
 
-The bed icon will show the sleep step is activated.
+The moon icon next to the tab shows the sleep is active.
 
 ![Sleep activation](../assets/flows/sleep_toggle.png.webp)
 

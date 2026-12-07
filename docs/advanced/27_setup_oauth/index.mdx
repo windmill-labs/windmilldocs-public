@@ -729,16 +729,12 @@ Once the client credentials grant is enabled, whether one client is shared by th
 
 #### Create a resource with your own credentials
 
-From the Resources page, "Add resource" opens a dialog with two sections:
+From the Resources page, "Add resource" lists each provider once, and picking one opens a step to choose how to connect:
 
-- "Instance-configured OAuth APIs" lists the providers whose instance entry carries a client ID and secret. Clicking one connects with those shared credentials, so no credential form is shown.
-- "Others" lists every resource type in the workspace. Clicking a provider there opens the bring-your-own form, where you enter your own client ID and secret.
+- "Connect as this instance's app" uses the client ID and secret of the instance entry, so no credential form is shown. It is offered when the instance entry carries them.
+- "Connect as your own app" opens the bring-your-own form, where you enter your own client ID and secret. On a provider with instance-level credentials, this is how you override them.
 
-![The connect dialog lists the custom provider under Others](./oauth_connect_others_section.png.webp 'The connect dialog lists the custom provider under Others')
-
-A provider configured with empty client ID and secret only appears under "Others". If you do not see it there, the workspace is missing a resource type with the same name - create it as described in [Custom OAuth](#custom-oauth-1), or sync the resource types with the hub.
-
-Selecting a provider from "Others" is also how you override shared credentials: a provider that has instance-level credentials still appears there, and picking it from that section opens the same bring-your-own form instead of using the shared client.
+If a provider configured with empty client ID and secret is not in the list, the workspace is missing a resource type with the same name - create it as described in [Custom OAuth](#custom-oauth-1), or sync the resource types with the hub.
 
 ![Bring-your-own client credentials form](./oauth_client_credentials_form.png.webp 'Bring-your-own client credentials form')
 

@@ -79,6 +79,14 @@ This enables AI-assisted development workflows where you can guide the AI to mak
 
 When you are happy with the changes, ask the chat to review them: it opens the [Compare & Deploy](../../advanced/20_workspace_forks/index.mdx#merge-workspaces-from-the-ui-merge-ui) page with the session's edited items preselected, ready to deploy.
 
+### Review drafts in bulk
+
+The Compare & Deploy page lists your pending drafts.
+Open it from the drafts badge at the top of the workspace home page.
+Select rows, then deploy or discard all of them at once with `Deploy N drafts` or `Discard N drafts`.
+Discarding reverts an item to its deployed version, and deletes an item that exists only as your draft.
+Discarding your own draft does not require write permission on the path, unlike deploying it, except for a [legacy draft](#legacy-drafts).
+
 ## Deployed version
 
 The deployed version is the authoritative version of a runnable. Once deployed, it is not only visible by workspace members [with the right permissions](../16_roles_and_permissions/index.mdx) but has its own [auto-generated UI](../6_auto_generated_uis/index.mdx), [webhooks](../4_webhooks/index.mdx), or can be called from flows and apps (for scripts and flows). This also means that local edits and drafts can be made in parallel to a deployed version of a runnable without affecting its behavior.

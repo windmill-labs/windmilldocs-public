@@ -33,7 +33,7 @@ Tasks in [workflows as code](../core_concepts/31_workflows_as_code/index.mdx#ret
 
 ## Constant retries
 
-From the `Advanced` menu, pick `Retries` and toggle `Constant retry enabled`.
+From the step's [`Run settings`](./3_editor_components.mdx#run-settings) tab, toggle `Retry on failure` on and pick `Constant`.
 
 From there, define a maximum number of attempts and a given delay.
 
@@ -43,7 +43,7 @@ Although the delay is set in seconds, inputs can be given in minutes, hours or d
 
 ## Exponential backoff enabled
 
-From the `Advanced` menu, pick `Retries` and toggle `Exponential backoff enabled`.
+From the step's [`Run settings`](./3_editor_components.mdx#run-settings) tab, toggle `Retry on failure` on and pick `Exponential`.
 
 From there, define a maximum number of attempts and a given exponential delay defined by a base (in seconds), a multiplier and the number of the attempt.
 

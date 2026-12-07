@@ -146,7 +146,8 @@ A pinned version reproduces the agent but not the world around it: `$var:` and `
 A run does not reproduce the flow around the agent either.
 It runs with the agent's own tool inputs, so a linked step's per-flow [tool input overrides](../54_ai_agents/index.mdx#reusable-agents) are not applied, and an input transform reading another step's results resolves to nothing.
 
-The run opens as soon as it starts and continues on a worker, so a large dataset against a slow provider keeps going after you close the tab.
+Starting a run takes you back to the [run history](#run-history), where its row counts the cases answered as they finish.
+The run continues on a worker, so a large dataset against a slow provider keeps going after you close the tab.
 
 ## Run history
 

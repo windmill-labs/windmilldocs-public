@@ -59,7 +59,7 @@ You can think of a scenario where only specific people can resume or cancel a
 Flow. To achieve this they would need to receive a personalized URL via some
 external communication channel (like e-mail, SMS or chat message).
 
-When adding a step to a flow, pick `Approval`, and write a new approval script or pick one from [WindmillHub](https://hub.windmill.dev/). This will create a step where the option in tab "Advanced" - "Suspend" is enabled.
+When adding a step to a flow, pick `Approval`, and write a new approval script or pick one from [WindmillHub](https://hub.windmill.dev/). This will create a step where `Suspend until approval/resume` is enabled in its [`Run settings`](./3_editor_components.mdx#run-settings) tab.
 
 ![Adding approval step](../assets/flows/approval-step.webp 'Adding approval step')
 
@@ -227,7 +227,7 @@ Adding a form to an approval step is a [Cloud & Enterprise Self-Hosted](/pricing
 
 <br />
 
-In the `Advanced` menu of a step, go to the "Suspend/Approval" tab and enable the `Add a form to the approval page` button.
+In the [`Run settings`](./3_editor_components.mdx#run-settings) tab of a step, under `Suspend until approval/resume`, open the `Form` tab and click `Add a form`.
 
 Add properties and define their Name, Description, Type, Default Value and Advanced settings.
 
@@ -846,7 +846,7 @@ This will allow the user to approve or reject the refund request directly from S
 
 ![Slack inputs](../assets/flows/tuto_approval_slack.png.webp)
 
-In the `Advanced` settings of the step, for "Suspend/Approval". We added the following properties to the form.
+In the `Run settings` tab of the step, under `Suspend until approval/resume`, we added the following properties to the form.
 
 ![Form settings](../assets/flows/tuto_approval_form_0.png.webp)
 

@@ -66,6 +66,6 @@ From the Flow Settings Advanced menu, pick "Concurrency limits" and define a tim
 
 The Concurrency limit operates globally and across flow runs. It involves two key parameters: "Maximum number of runs" and the "Per time window (seconds)."
 
-Concurrency limit can be set for each step of a flow in the `Advanced` menu, on tab "Runtime" - "Concurrency".
+Concurrency limit can be set for each step of a flow in its [`Run settings`](../../flows/3_editor_components.mdx#run-settings) tab.
 
 ![Concurrency limit Scripts within Flow](../../assets/code_editor/concurrency_limit_flow.webp "Concurrency limit Scripts within Flow")

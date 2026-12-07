@@ -29,19 +29,22 @@ For an overview of AI sessions, watch the big picture:
 
 ## Starting a session
 
-Switch to the sessions view from the toggle at the top of the left navigation, then click the new session button, or send a prompt from the composer at the top of the workspace home page. A session starts as a draft: you can pick where it will run, open preview tabs and type a prompt before anything is created. Drafts persist in your browser, so you can prepare several sessions in parallel and come back to them later.
+Send a prompt from the composer at the top of the workspace home page, or click the + of the AI sessions section in the left navigation, which opens that composer.
+A session starts as a draft: you can type a prompt and pick its mode before anything is created.
+Drafts persist in your browser, so you can prepare several sessions in parallel and come back to them later.
 
-Before the first message, the "Acting on" picker lets you choose where the session operates:
+The session acts on the workspace you are in.
+To work in a new fork of it instead, check "Work in fork" in the composer.
+The fork is only created when you send your first message, so abandoning a draft session never leaves an empty fork behind.
 
-- The workspace you are currently in (the default).
-- Another workspace of the same family.
-- A new fork of the workspace. The fork is only created when you send your first message, so abandoning a draft session never leaves an empty fork behind.
-
-If you are in a production workspace that is locked against direct deployment, new sessions steer to its [dev workspace](../../advanced/26_dev_workspaces/index.mdx) instead, since a session could not edit anything in the locked workspace. Once the first message is sent, the session's workspace is committed and cannot change.
+In a workspace whose [protection rules](../56_protection_rulesets/index.mdx) turn off direct changes, picking a mode that builds asks you to work in a fork, or to work in the workspace directly if the rules let you through.
+Once the first message is sent, the session's workspace is committed and cannot change.
 
 You can also start a session from the item you are working on: the "Open in AI session" button in the header of most editors and item pages, [AI agents](../54_ai_agents/index.mdx) included (low-code apps are the exception), creates a session with that item already open in the preview panel.
+On the page of a run, it opens the script or flow that ran.
+On the [runs page](../5_monitor_past_and_future_runs/index.mdx) and in the edit drawer of a schedule, trigger, resource or variable, it opens that page in the session with the same filters and, for a drawer, the edits you were making.
 
-![The "Acting on" picker on a draft session, with the current workspace and the "Create new fork" option](./workspace_picker.webp '"Acting on" workspace picker')
+{/* TODO: screenshot of the home page composer with "Work in fork" checked and the staged fork's name shown next to it. */}
 
 ## Sessions sidebar
 
@@ -226,6 +229,7 @@ The right-hand panel is a tabbed view of the session's workspace. Two kinds of t
 - Workspace pages (home, runs, schedules, variables, resources, settings and more) open as regular pages. After a chat turn, only the pages affected by what the AI actually touched are refreshed: creating a schedule reloads an open schedules tab but leaves your resources tab alone.
 
 The active tab shows a breadcrumb that doubles as a router: click a segment to jump to another page or item of the session's workspace without leaving the session. Tabs can be reordered by dragging, and the panel can be resized, collapsed or expanded to full screen. Clicking a job in a runs page opens its run detail in a new tab.
+The chat knows which page the active tab shows, with its filters and open drawer, so you can refer to "this page" or "this schedule" without saying where you are.
 
 When the AI creates, edits or previews an item, the tool call in the chat shows a Preview chip with the item's icon: click it to open the item's live preview in the panel, or focus its tab if it is already open.
 

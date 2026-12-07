@@ -51,7 +51,7 @@ Check our [list of integrations](../../integrations/0_integrations_on_windmill.m
 
 To create a resource using an existing type, go to the <a href="https://app.windmill.dev/resources" rel="nofollow">Resources </a> page and click "Add resource".
 
-![Add a resource](./add_resource.png.webp 'Add a resource')
+{/* TODO: screenshot of the "Add resource" drawer: one list of resource types, with the "Custom", "Log in with your account" and "Preconfigured" badges. */}
 
 Just like most objects in Windmill, Resources have a path that defines their
 permissions - see [ownership path prefix](../16_roles_and_permissions/index.mdx).
@@ -60,7 +60,9 @@ Each **Resource** has a **Resource Type**, that defines what fields that
 resource contains. Select one from the list and check the schema to see what
 fields are present.
 
-For resource types backed by an OAuth provider, the token is fetched from the provider and refreshed automatically instead of being entered by hand. The dialog lists providers configured on the instance under "Instance-configured OAuth APIs", and every other resource type under "Others". Picking a provider from "Others" lets you connect it with your own [client credentials](../../advanced/27_setup_oauth/index.mdx#client-credentials) rather than the instance-wide ones. See [Setup OAuth and SSO](../../advanced/27_setup_oauth/index.mdx) to configure providers.
+For resource types backed by an OAuth provider, the token is fetched from the provider and refreshed automatically instead of being entered by hand.
+A provider that can be connected more than one way, for example with your own app's [client credentials](../../advanced/27_setup_oauth/index.mdx#client-credentials), asks which after you pick it.
+See [Setup OAuth and SSO](../../advanced/27_setup_oauth/index.mdx) to configure providers.
 
 Resources commonly need to access secrets or re-use
 [Variables](../2_variables_and_secrets/index.mdx), for example, passwords or API

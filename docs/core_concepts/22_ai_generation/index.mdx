@@ -38,11 +38,12 @@ The AI chat runs in one of several modes. The global mode is the one [AI session
 The chat can assist you with:
 
 - **Answer questions about Windmill**: Get explanations about features, concepts, and best practices for using the platform effectively.
-- **Navigate the app**: The AI can guide you through the Windmill interface, helping you locate specific features, settings, and tools you need.
+- **Navigate the app**: The AI can guide you through the Windmill interface, helping you locate specific features, settings, and tools you need. When it needs you to do a step yourself, such as filling in a resource's credentials or setting a variable's value, it takes you to that item's editor rather than describing where to click.
 - **Review and deploy changes**: Once the AI has edited items, ask it to review the changes and it opens the [Compare & Deploy](../../advanced/20_workspace_forks/index.mdx#merge-workspaces-from-the-ui-merge-ui) page with exactly those items preselected, ready to deploy.
 - **Provide documentation links**: When you need more detailed information, the AI will direct you to relevant sections of this documentation for deeper learning.
 - **Fetch API information**: The AI can retrieve and explain relevant API details to help you understand what data and options are available for your use case. 
 - **Fill script and flow inputs**: Let the AI choose the inputs of a script or flow from context and your requirements, guided by its optional [AI prompt](#ai-prompt).
+- **Inspect runs**: Ask what a run did and the AI reads its arguments, result and logs and, for a flow, the status and result of each step, subflow steps, loop iterations and branches included. This also works on a flow that is still running.
 - **Inspect database schemas**: Ask about the tables and columns of a database [resource](../3_resources_and_types/index.mdx) (PostgreSQL, MySQL, MS SQL Server, Snowflake or BigQuery) by referencing its resource path. The AI fetches the schema with a `get_db_schema` tool, and calls it automatically before writing SQL queries against a database resource instead of guessing your schema. This tool is also available in [AI sessions](../69_ai_sessions/index.mdx).
 
 This makes Windmill more accessible by providing contextual help exactly when and where you need it, whether you're learning the platform or looking for quick assistance during development.
@@ -98,6 +99,12 @@ Images are useful to share a screenshot of a visual bug, a design mockup, or a d
 
 The selected [model](#models) must support image input. If it doesn't, Windmill either blocks the attachment upfront or, for models it can't verify, drops the images from the conversation if the provider rejects them (your text is kept and you're notified so you can switch to a vision-capable model).
 
+### Queueing and recalling messages
+
+A message sent while the AI is still answering is queued above the input and sent once the turn ends.
+With nothing queued, pressing ↑ in the empty input copies your last sent message back into it, attachments and context included.
+The conversation is left as it is, so sending adds a new message, whereas editing a message rewinds the conversation to it.
+
 ### Web search
 
 With an OpenAI or Anthropic provider, or with DeepSeek's `deepseek-v4-pro` model, the AI chat can use the provider's native web search tool to look up current information. It is enabled by default and can be turned off per provider with the "Enable native web search" toggle in the "Windmill AI" tab of the workspace settings. Web search is available in all chat modes.
@@ -115,7 +122,8 @@ When the AI searches the web, the tool card in the chat shows the search query a
 
 Reasoning-capable [models](#models) can have their reasoning effort set per model from the chat's model settings menu, across providers such as Anthropic, OpenAI, Gemini, DeepSeek and Mistral.
 The levels offered, and whether reasoning can be turned off, depend on the model, as for [AI agent steps](../54_ai_agents/index.mdx#reasoning-effort).
-When a model streams its reasoning, the chat shows it in an expandable "Thinking" block above the reply.
+When a model streams its reasoning, the chat shows it in a collapsed row above the reply.
+To keep these rows expanded, turn on "Always expand thinking" at the bottom of the model settings menu: the preference is stored in your browser and applies to every chat.
 
 OpenAI only returns reasoning summaries to organizations that have completed [organization verification](https://help.openai.com/en/articles/10910291-api-organization-verification). Without it, the model still reasons and answers normally, but its thinking stays hidden. To show it, verify your organization in the OpenAI platform settings, then reload the page.
 
