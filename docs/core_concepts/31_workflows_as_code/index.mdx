@@ -741,6 +741,10 @@ Each key must be unique within a workflow: reusing one raises an error.
 The links can be sent ahead of time, but they only work while their step is waiting for approval.
 `approvalPage` is not bound to the step: it acts on whichever approval of the job is pending.
 
+Only `approvalPage` enforces `selfApproval: false` / `self_approval=False`.
+`resume` and `cancel` are standalone capability URLs: they approve or reject the step for whoever holds them, without checking who that is.
+To keep the person who triggered the workflow from approving it, send approvers the `approvalPage` link, and keep `resume` and `cancel` for programmatic callers or channels only the intended approvers can reach (see [which URL to send](../../flows/11_flow_approval.mdx#which-url-to-send)).
+
 `getResumeUrls()` / `get_resume_urls()`, used by [flow approval steps](../../flows/11_flow_approval.mdx), also works in a workflow, but its URLs are not tied to an approval step and change on every call.
 
 ## Referencing external scripts and flows
@@ -1658,7 +1662,7 @@ const results = await parallel(
 
 #### `getApprovalUrls(stepKey?, approver?)`
 
-Returns `{ approvalPage, resume, cancel }` bound to the `waitForApproval()` step named `stepKey`. See [sending approval links through your own channel](#sending-approval-links-through-your-own-channel).
+Returns `{ approvalPage, resume, cancel }` bound to the `waitForApproval()` step named `stepKey`. Only `approvalPage` enforces `selfApproval: false`; `resume` and `cancel` work for whoever holds them. See [sending approval links through your own channel](#sending-approval-links-through-your-own-channel).
 
 ```typescript
 import { getApprovalUrls, step } from 'windmill-client';
@@ -1668,7 +1672,7 @@ const urls = await step('urls', () => getApprovalUrls('manager'));
 
 #### `getResumeUrls(approver?)`
 
-Returns URLs for programmatic workflow control: `{ approvalPage, resume, cancel }`, not tied to an approval step: prefer `getApprovalUrls()`.
+Returns URLs for programmatic workflow control: `{ approvalPage, resume, cancel }`, not tied to an approval step: prefer `getApprovalUrls()`. As with `getApprovalUrls()`, only `approvalPage` enforces `selfApproval: false`.
 
 ```typescript
 import { getResumeUrls, step } from 'windmill-client';

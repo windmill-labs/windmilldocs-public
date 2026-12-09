@@ -13,7 +13,7 @@ feature is most useful for implementing approval steps.
 
 ![Approval step diagram](../assets/flows/approval_diagram.webp 'Approval step diagram')
 
-An approval step is a normal script with `Suspend until approval/resume` enabled in the step's `Run settings` tab. This will suspend the execution of a flow until it has been approved through the resume endpoints or the approval page by and solely by the recipients of the secret URLs.
+An approval step is a normal script with `Suspend until approval/resume` enabled in the step's `Run settings` tab. This will suspend the execution of a flow until it has been approved through the resume endpoints or the approval page. The approval page enforces the step's [permissions](#permissions); the resume endpoints are secret URLs that approve for whoever holds them (see [which URL to send](#which-url-to-send)).
 
 :::info Suspending a flow in Windmill
 
@@ -64,6 +64,21 @@ When adding a step to a flow, pick `Approval`, and write a new approval script o
 ![Adding approval step](../assets/flows/approval-step.webp 'Adding approval step')
 
 Use `wmill.getResumeUrls()` in [TypeScript](../getting_started/0_scripts_quickstart/1_typescript_quickstart/index.mdx) or `wmill.get_resume_urls()` in [Python](../getting_started/0_scripts_quickstart/2_python_quickstart/index.mdx) from the [wmill client](../advanced/2_clients/ts_client.mdx) to generate secret URLs.
+
+### Which URL to send
+
+`getResumeUrls()` returns three URLs, and they do not authorize the same way:
+
+| URL | What it is | Enforces the step's [permissions](#permissions) |
+|---|---|---|
+| `approvalPage` | The Windmill approval page, where an approver reviews the request and approves or denies it | Yes: sign-in, required groups and self-approval disabled are checked for whoever answers |
+| `resume` | An API endpoint that approves the step | No: whoever holds the URL can approve |
+| `cancel` | An API endpoint that denies the step | No: whoever holds the URL can deny |
+
+Send `approvalPage` to people. It is the link that enforces your approval rules, so it is the one to use whenever the step sets [permissions](#permissions), for example to keep the person who triggered the flow from approving it.
+
+`resume` and `cancel` are standalone capability URLs, for programmatic use or for a channel that only the intended approvers can reach: possession of the URL is the authorization. Never post them where someone who must not approve can see them, such as a channel the requester is in.
+When the step sets permissions, also return only `approvalPage` from the step: the step's result, and any URL in it, is readable by anyone who can view the run, including the user who triggered it.
 
 ### Flow-level resume URLs (pre-approvals)
 
@@ -555,6 +570,7 @@ Customizing permissions of approval steps is a [Cloud & Enterprise Self-Hosted](
 
 The options in this section are checked when an approver answers on the Windmill approval page as a signed-in user.
 They are not checked when the step is resumed or canceled through its secret resume URL: holding the URL is the authorization.
+To have them enforced, send approvers the `approvalPage` link rather than the `resume` and `cancel` URLs (see [which URL to send](#which-url-to-send)).
 This includes the buttons of [interactive Slack messages](#slack-approval-step) and [Microsoft Teams cards](#microsoft-teams-approval-step), which resume the flow through that URL, so anyone who can see the message in the channel can approve or reject the step, whatever the options below say.
 Post Slack and Teams approval requests only to a channel whose members are allowed to approve.
 
@@ -570,6 +586,7 @@ By enabling this option, only users logged in to Windmill can approve the step.
 
 The user who triggered the flow will not be allowed to approve it. This restriction is enforced both on the approval page and on the flow resume API endpoint for signed-in users, preventing flow owners from bypassing approval requirements programmatically.
 It does not apply to [secret resume URLs](#permissions).
+It requires [Require approvers to be logged in](#require-approvers-to-be-logged-in): without sign-in, the approval page cannot tell who is approving. The flow editor only enables this option once sign-in is required; in flow YAML, set `user_auth_required: true` alongside `self_approval_disabled: true`.
 
 ![Disable self-approval](../assets/flows/disable-self-approval.webp 'Disable self-approval')
 
