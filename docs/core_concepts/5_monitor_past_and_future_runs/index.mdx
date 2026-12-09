@@ -85,9 +85,14 @@ The Share button on a run page copies a read-only link to that run, with two opt
 - Copy link for members: the usual run page, at `/run/<job id>?workspace=...&view_token=...`. The recipient must be logged in and be a member of the workspace, but does not need [permissions](../16_roles_and_permissions/index.mdx) on the script or flow that ran.
 - Copy public link: a minimal public run page, at `/public_run/<workspace>/<job id>?view_token=...`. Anyone holding the link can open it, logged in or not.
 
+![Share menu on a run page](./share_run_menu.webp 'Share menu on a run page')
+
 The public run page shows the run status and its inputs, plus the result and logs for a script run. For a [flow](../../flows/1_flow_editor.mdx) run, it shows the flow graph with each step's inputs, result and logs, updating live while the flow is still running. It cannot expand a subflow: the definition of the subflow is not part of the run, so opening it requires being logged in with access to that flow.
 
-{/* TODO: screenshot of the Share dropdown on a run page, showing the two entries "Copy link for members" and "Copy public link" with their tooltips. A second one could show the public run page of a completed flow as an anonymous visitor: Windmill header with the blue "Public read-only view" badge, status, inputs and the flow graph. */}
+Its header has an Open full view button, which opens the normal run page under your own login.
+A workspace member with access to the job can retry or cancel it or open the script or flow, and a visitor who is not logged in goes through the login page and back to the run.
+
+![Public run page](./public_run_page.webp 'Public run page')
 
 Both links grant read access only, to that run and to the steps of its flow. Cancelling, force cancelling, resuming a [suspended step](../../flows/11_flow_approval.mdx) and minting further share links are never granted, whatever the link and whoever opens it. Since the link itself is the credential, the public run page asks search engines not to index it and sends no referrer.
 
