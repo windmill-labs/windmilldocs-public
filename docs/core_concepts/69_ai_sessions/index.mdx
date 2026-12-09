@@ -30,7 +30,7 @@ For an overview of AI sessions, watch the big picture:
 ## Starting a session
 
 Send a prompt from the composer at the top of the workspace home page, or click the + of the AI sessions section in the left navigation, which opens that composer.
-A session starts as a draft: you can type a prompt and pick its mode before anything is created.
+A session starts as a draft: you can type a prompt and pick its [mode](#modes-and-autonomy) before anything is created.
 Drafts persist in your browser, so you can prepare several sessions in parallel and come back to them later.
 
 The session acts on the workspace you are in.
@@ -40,9 +40,15 @@ The fork is only created when you send your first message, so abandoning a draft
 In a workspace whose [protection rules](../56_protection_rulesets/index.mdx) turn off direct changes, picking a mode that builds asks you to work in a fork, or to work in the workspace directly if the rules let you through.
 Once the first message is sent, the session's workspace is committed and cannot change.
 
+The "Working in" picker of the composer sets where the AI changes items: your own space and the folders you pick, or all folders, the default.
+A change anywhere else stops on a card you answer, even in Yolo, while reads and runs are not limited: it guards against the AI's mistakes and grants no permission.
+A session opened from an item starts in that item's folder, and the picker stays editable after the first message, from the next turn on.
+While the session works in some folders, skills saved in other folders are off.
+
 You can also start a session from the item you are working on: the "Open in AI session" button in the header of most editors and item pages, [AI agents](../54_ai_agents/index.mdx) included (low-code apps are the exception), creates a session with that item already open in the preview panel.
 On the page of a run, it opens the script or flow that ran.
 On the [runs page](../5_monitor_past_and_future_runs/index.mdx) and in the edit drawer of a schedule, trigger, resource or variable, it opens that page in the session with the same filters and, for a drawer, the edits you were making.
+On the home page, "Add to AI session context" on an item, folder or user hands it to the composer.
 
 {/* TODO: screenshot of the home page composer with "Work in fork" checked and the staged fork's name shown next to it. */}
 
@@ -50,7 +56,7 @@ On the [runs page](../5_monitor_past_and_future_runs/index.mdx) and in the edit 
 
 The sidebar lists your sessions grouped by workspace family, meaning a root workspace together with its forks. It only shows sessions from the family of the workspace you are in; a filter lets you widen the list to all workspaces. Sessions display an unread badge when the AI finished a turn you have not seen, and a draft cue when a session holds typed but unsent text.
 
-Sessions running on a fork are marked with a fork icon. From the sidebar you can rename, archive or delete a session.
+Sessions running on a fork are marked with a fork icon. From the sidebar you can rename, archive or delete a session, or several at once with "Edit sessions" in its menu; the same menu filters sessions by last activity and groups them by date or fork.
 
 <iframe
 	style={{ aspectRatio: '16/9' }}
@@ -94,6 +100,8 @@ The tokens a session spends are recorded per user and model, and priced in the w
 
 You can attach images and text files to a message by dragging, pasting or picking files: useful to share a design, an error screenshot, a log file or a whiteboard photo. Images require a model with vision support and are downscaled client-side; up to 8 images can be attached per message. Text files (up to 8 per message, 1 MB each) are read by the AI on demand rather than inlined, so they never bloat the conversation history; see [attaching files](../22_ai_generation/index.mdx#attaching-files). A message can also consist of attachments alone, with no text. You can also link files and folders to the conversation so the AI keeps them in context for the whole session; what is linked, and whether the AI can actually read it, is listed under [Files & folders](#files-and-folders).
 
+To point the AI at a script, flow or app of the workspace, pick it from "+" > "Mention file", which inserts it in the message as an `@` mention.
+
 <iframe
 	style={{ aspectRatio: '16/9' }}
 	src="https://www.youtube.com/embed/AiO4ybqBk2Y"
@@ -110,7 +118,7 @@ Typing `/` in the chat input opens the command picker, with built-in actions and
 
 - `/compact` summarizes the conversation in place to free context while keeping the important facts, using the same summarization as [automatic compaction](../22_ai_generation/index.mdx#model-context-windows).
 - `/clear` saves the conversation to history and starts a fresh chat in the same session.
-- The AI skills you turned on in [Assistant settings](#skills) appear as additional commands.
+- The AI skills turned on in [Assistant settings](#skills) appear as additional commands.
 
 ## Assistant settings
 
@@ -144,9 +152,9 @@ The list is read-only: the tools a chat sends follow its mode and the MCP server
 A skill is a `SKILL.md` file: markdown instructions for one kind of task, with a `name` and a `description` in its frontmatter, in the same format Claude skills use.
 Windmill stores each one as an `ai_skill` [resource](../3_resources_and_types/index.mdx), so a skill saved in a folder is shared with everyone who can read that folder.
 
-The section lists every skill in the workspace, each with a switch.
-Turning one on is personal to you and to that workspace: every enabled skill spends context on every turn, so being able to read a skill is not the same as using it.
-The name and description of each skill you turned on go into the system prompt, and the AI loads the full body with its `read_skill` tool when a request matches a description.
+The section lists every skill in the workspace, grouped by folder, each with a switch and each folder with one for everything under it.
+Skills are on by default, except those saved in other folders while the session [works in some folders](#starting-a-session); turning one off is personal to you and to that workspace, and saves the context it spends on every turn.
+The name and description of each skill turned on go into the system prompt, and the AI loads the full body with its `read_skill` tool when a request matches a description.
 Those skills are also the ones offered as [slash commands](#slash-commands).
 
 "New skill" opens an editor seeded with a sample `SKILL.md`, and "Import a folder" picks up the `SKILL.md` files of a local folder of skills, up to 50 at a time and at most one folder level deep, then stages them for confirmation and flags the ones that would overwrite an existing skill.
@@ -191,12 +199,21 @@ A row the AI cannot read says why: `needs access`, `unavailable`, `indexing…` 
 Unlinking takes the AI's access away without deleting anything, and you can attach the file again from the chat input.
 Files attached to an earlier message are listed here too, but they are dropped from the chip on that message rather than from this list.
 
-## Autonomy and plan mode
+## Modes and autonomy
 
-The picker in the chat footer sets how much the AI does without asking. A session chat offers three postures:
+The picker in the chat footer sets what the AI may do, then how much of it the AI does without asking.
+Its first section is the session's mode:
 
-- Plan (read-only): the AI can only investigate, and proposes a plan for your approval before it can change anything. See [plan mode](#plan-mode).
-- Ask permission: the default in a session chat. Every tool call that writes, runs or deploys waits for your confirmation.
+- Use: the AI reads the workspace and runs deployed items, and changes nothing, the preview panel included. When a request needs a change, it asks you to switch with a "Switch to Use & build?" card.
+- Plan: the AI only investigates, and proposes a plan for your approval before it can change anything. See [plan mode](#plan-mode).
+- Use & build: the default. The AI also edits, tests and deploys.
+
+A session in a workspace whose [protection rules](../56_protection_rulesets/index.mdx) turn off direct changes stays in Use, unless you [start it in a fork or directly](#starting-a-session) where the rules let you through.
+A member whose role can build nothing in the workspace also stays in Use, and one whose role cannot run can only read.
+
+The second section sets which tool calls wait for you:
+
+- Ask permission: the default. Every tool call that writes, runs or deploys waits for your confirmation.
 - Yolo (bypass permissions): tool confirmations are accepted automatically. Its tooltip lists the tools being bypassed in the current chat.
 
 <iframe
@@ -213,9 +230,9 @@ The picker in the chat footer sets how much the AI does without asking. A sessio
 
 In plan mode the AI can only read, everything else is refused with a "Blocked in plan mode" row in the transcript. Then, nothing changes until you approve its plan.
 
-You enter it by picking Plan in the autonomy picker, or by accepting when the AI asks: on a task that is open-ended, spans several items or needs a decision on the approach, it proposes planning first with a "Start planning?" card. It cannot ask while you are in Yolo: entering a read-only posture there is your own move.
+You enter it by picking Plan in the mode picker, or by accepting when the AI asks: on a task that is open-ended, spans several items or needs a decision on the approach, it proposes planning first with a "Start planning?" card. It cannot ask while you are in Yolo: entering a read-only posture there is your own move.
 
-Once its plan is ready, the AI hands it over for approval: the plan opens in the preview panel and the chat shows it as a card with "Approve and implement" and "Keep planning". Approving unblocks the AI and restores the exact posture you were in before, Yolo included. "Keep planning" leaves the posture on, so you can say what to change and have the plan proposed again. Leaving plan mode from the picker also ends a pending proposal without approving it, unless you switch to Yolo, which is taken as a go-ahead.
+Once its plan is ready, the AI hands it over for approval: the plan opens in the preview panel and the chat shows it as a card with "Approve and implement" and "Keep planning". Approving switches the session to Use & build and keeps your autonomy setting, Yolo included. "Keep planning" leaves the session in Plan, so you can say what to change and have the plan proposed again. Leaving Plan from the picker also ends a pending proposal without approving it, unless you switch to Use & build while in Yolo, which is taken as a go-ahead.
 
 Each session has a single plan document, kept with its [artifacts](#artifacts) and pinned to the top of that list. The version you approved is the one marked as the plan, a revision you have not approved shows as a draft.
 
@@ -225,7 +242,7 @@ Each session has a single plan document, kept with its [artifacts](#artifacts) a
 
 The right-hand panel is a tabbed view of the session's workspace. Two kinds of tabs exist:
 
-- Editable items (scripts, flows, full-code apps, agents) open as live editors: the same editors as the rest of Windmill, mounted in the panel and scoped to the session's workspace. When the AI edits an item, the open editor updates live, and you can edit alongside the AI; your manual edits land in the same draft.
+- Editable items (scripts, flows, full-code apps, agents, [pipelines](../63_pipelines/index.mdx)) open as live editors: the same editors as the rest of Windmill, mounted in the panel and scoped to the session's workspace. When the AI edits an item, the open editor updates live, and you can edit alongside the AI; your manual edits land in the same draft.
 - Workspace pages (home, runs, schedules, variables, resources, settings and more) open as regular pages. After a chat turn, only the pages affected by what the AI actually touched are refreshed: creating a schedule reloads an open schedules tab but leaves your resources tab alone.
 
 The active tab shows a breadcrumb that doubles as a router: click a segment to jump to another page or item of the session's workspace without leaving the session. Tabs can be reordered by dragging, and the panel can be resized, collapsed or expanded to full screen. Clicking a job in a runs page opens its run detail in a new tab.
