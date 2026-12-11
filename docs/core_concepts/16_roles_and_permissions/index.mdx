@@ -113,7 +113,7 @@ A role is a set of capabilities, edited from the role settings:
 |---|---|---|
 | Write code | On / Off | Author [scripts](../../getting_started/0_scripts_quickstart/index.mdx) and run code of one's own on a worker: script previews, dependency jobs, dynamic selects, resolving a job's code, [data table](../11_persistent_storage/data_tables.mdx) migrations and [AI agent eval](../70_ai_agent_evals/index.mdx) datasets. Required for full flow or app authoring. Script previews also need Can run. |
 | Can run | On / Off | Start runs of the scripts, flows and [AI agents](../54_ai_agents/index.mdx) the member can see, restarts and batch re-runs included. Without it, members of the role see runs, logs and results but start none. On by default. |
-| Flows and AI agents | None / Compose / Full | Compose assembles already deployed scripts and flows into [flows](../../getting_started/6_flows_quickstart/index.mdx) and [AI agents](../54_ai_agents/index.mdx), without code of its own: the server refuses inline scripts and Hub runnables. A composed flow can link a [reusable agent](../54_ai_agents/index.mdx#reusable-agents) the member can read, and set only the tool inputs that agent leaves to the AI. Full is the complete flow and agent editor. At None, a member cannot create or edit AI agents, although they are resources. |
+| Flows and AI agents | None / Compose / Full | Compose assembles already deployed scripts and flows into [flows](../../getting_started/6_flows_quickstart/index.mdx) and [AI agents](../54_ai_agents/index.mdx), without code of its own: the server refuses inline scripts and Hub runnables, apart from the [Hub scripts the role allows](#hub-scripts). A composed flow can link a [reusable agent](../54_ai_agents/index.mdx#reusable-agents) the member can read, and set only the tool inputs that agent leaves to the AI. Full is the complete flow and agent editor. At None, a member cannot create or edit AI agents, although they are resources. |
 | Apps | None / Compose / Full | Compose builds [full-code apps](../../full_code_apps/index.mdx), frontend code included, whose backend runnables are existing workspace scripts, flows or saved AI agents the member can read. Such an app is always deployed with [sandbox isolation](../../full_code_apps/8_sandbox_isolation/index.mdx). [Low-code apps](../../getting_started/7_apps_quickstart/index.mdx) need Full. |
 | Manage schedules | On / Off | Create, edit and delete [schedules](../1_scheduling/index.mdx) where folder permissions allow. Without it, members still see schedules but the server refuses any change, including through the API and the CLI. |
 | Manage triggers | On / Off | Create, edit and delete [triggers](../../triggers/index.mdx) where folder permissions allow. Without it, members still see triggers but the server refuses any change, including through the API and the CLI. |
@@ -137,6 +137,12 @@ A member with read access to a variable can read its value, secrets included, th
 The UI hides the "Load secret value" button for roles that cannot write code, but that is a UI convenience, not a permission boundary.
 Grant folder access accordingly.
 
+#### Hub scripts
+
+A role without Write code can still use approved [Hub](https://hub.windmill.dev/) scripts if it composes flows or apps, or manages schedules or triggers.
+Its "Hub scripts" setting picks the integrations, at Read (only scripts the Hub marks read-only) or Write.
+Withdrawing an integration does not stop what already uses its scripts.
+
 #### Define the instance roles
 
 From [instance settings](../../advanced/18_instance_settings/index.mdx#workspace-roles) > Workspace roles, a superadmin can replace the two default roles with any list of roles, as long as one remains.
@@ -159,6 +165,10 @@ Capabilities left unset on such a role default to those of the Operator role.
 Role overrides are carried by [Git sync](../../advanced/11_git_sync/index.mdx) and [`wmill sync`](../../advanced/3_cli/sync.mdx) as the `role_overrides` key of `settings.yaml`, stated as a whole: a role the map omits loses its override, and a file without the key leaves the overrides untouched.
 With `--include-users`, the `role` of each `users/<email>.user.yaml` file is `admin` or the name of a workspace role, custom roles included, which must exist in the target workspace.
 The instance roles themselves are the `workspace_roles` [instance setting](../57_infrastructure_as_code/index.mdx#global-settings-fields).
+In `settings.yaml` and the `workspace_roles` instance setting, a role's [Hub scripts](#hub-scripts) setting is its `hub` key: `"all"`, or a map of integration to `none`, `read` or `write`.
+A `*` key sets the level for integrations the map does not name.
+A workspace's `hub` replaces the instance's as a whole.
+If neither sets one, the role gets no Hub script.
 A role change can take up to two minutes to reach every server.
 
 #### Roles and seats
