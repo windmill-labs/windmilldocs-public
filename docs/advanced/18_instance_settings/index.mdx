@@ -446,7 +446,7 @@ See [Client IP behind a reverse proxy](../1_self_host/index.mdx#client-ip-behind
 
 On Enterprise Edition, refuses every API request whose client IP is not listed, before authentication.
 To admit a VPN such as Tailscale, list the addresses its traffic reaches Windmill from: its exit IP, or the tailnet ranges (`100.64.0.0/10`, `fd7a:115c:a1e0::/48`) when the servers are on the tailnet.
-`GET /api/client_ip` returns the address Windmill sees.
+`GET /api/client_ip` returns the address Windmill sees. Behind Cloudflare, see [IP allowlist behind Cloudflare](../1_self_host/index.mdx#ip-allowlist-behind-cloudflare).
 Jobs calling the API always pass, and the page lets you keep webhooks, HTTP routes and other paths reachable from anywhere.
 It can be turned on only once trusted proxies are named explicitly, none covering a whole private range, and a save that would leave out your own address is refused; if you are locked out anyway, restart the servers with `INSTANCE_IP_ALLOWLIST_DISABLED=true`.
 
