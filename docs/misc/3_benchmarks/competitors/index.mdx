@@ -9,6 +9,10 @@ import TabItem from '@theme/TabItem';
 
 # Benchmarks - Methodology
 
+:::info 2026-09 run
+This page describes the 2025 run. A [2026-09 run](/docs/misc/benchmarks/competitors/run_2026_09) re-measured Windmill, Kestra, Airflow, Prefect, Temporal and Hatchet on current versions, with a warm-up and the median of 5 runs, grouped by isolation tier.
+:::
+
 <Tabs>
 	<TabItem value="js" label="JavaScript">
 		<div className="grid">
@@ -62,7 +66,7 @@ For additional insights about benchmark methodology, refer to our [blog post](/b
 
 In this benchmark study, we compared six job orchestration engines: [Airflow](https://airflow.apache.org/), [Prefect](https://www.prefect.io/), [Temporal](https://temporal.io/), [Kestra](https://kestra.io/), [Hatchet](https://github.com/hatchet-dev/hatchet), and [Windmill](/), focusing on performance across several scenarios. The aim was to evaluate not just raw task execution time, but also deeper engine-level behaviors such as scheduling efficiency, task dispatch latency, and worker utilization.
 
-This study was last run in 2025. The exact engine versions used (e.g. Windmill 1.483.1, Airflow 2.7.3, Prefect 2.14.4, Temporal 2.34.0, Kestra 0.22.3, Hatchet 0.62.0) are listed on each engine's dedicated page; results may differ with newer releases.
+This study was run in 2025; see the [2026-09 run](/docs/misc/benchmarks/competitors/run_2026_09) for current versions. The exact engine versions used (e.g. Windmill 1.483.1, Airflow 2.7.3, Prefect 2.14.4, Temporal 2.34.0, Kestra 0.22.3, Hatchet 0.62.0) are listed on each engine's dedicated page; results may differ with newer releases.
 
 We chose to compute Fibonacci numbers as a simple task that can easily be run with all six engines. Given that Airflow has first class support for Python, we used Python for every engine that supports it. The function in charge of computing the Fibonacci numbers was very naive:
 

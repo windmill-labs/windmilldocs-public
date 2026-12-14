@@ -1,0 +1,174 @@
+---
+title: Results 2026-09
+description: 2026-09 benchmark of Windmill, Kestra, Airflow, Prefect, Temporal and Hatchet on current versions, grouped by isolation tier.
+---
+
+import DocCard from '@site/src/components/DocCard';
+
+# Results: 2026-09 run
+
+The 2026-09 run measures six engines on current versions: Windmill, Kestra, Airflow, Prefect, Temporal and Hatchet. It uses the same two Python workloads as the [2025 run](../index.mdx), but a different setup:
+
+- **Hardware:** one AWS m7i.xlarge per engine.
+- **Measurement:** one discarded warm-up, then the median of 5 runs.
+- **Timings:** every timing comes from the engine's own task records.
+- **Reproducibility:** everything is scripted, and each number below comes from a JSON file in the repository.
+
+The compose files, flow definitions, harnesses, raw per-task timings and full methodology are in [windmill-benchmarks/competitors/2026-09](https://github.com/windmill-labs/windmill-benchmarks/tree/main/competitors/2026-09). Read that README before quoting a number.
+
+<div className="grid grid-cols-2 gap-6 mb-4">
+	<DocCard
+		title="Benchmark repository"
+		description="Compose files, harnesses, raw timings and the full methodology for the 2026-09 run"
+		href="https://github.com/windmill-labs/windmill-benchmarks/tree/main/competitors/2026-09"
+	/>
+	<DocCard
+		title="2025 methodology"
+		description="The previous run, on older versions and a single cold run per engine"
+		href="/docs/misc/benchmarks/competitors"
+	/>
+</div>
+
+## Workloads
+
+| workload | shape | what it measures |
+|---|---|---|
+| `fibonacci_40_10` | 40 sequential tasks, each `fibo(10)` | per-task orchestration overhead (`fibo(10)` takes microseconds, so the total is almost all orchestrator) |
+| `fibonacci_10_33` | 10 sequential tasks, each `fibo(33)` | overhead on top of real compute |
+
+```python
+def fibo(n):
+    return n if n <= 1 else fibo(n - 1) + fibo(n - 2)
+```
+
+The CPython version each engine runs changes `fibo(33)` by up to ~24% (3.13 is slower than 3.12 on this recursion). For that reason, `fibonacci_10_33` is reported as overhead per task: the time `fibo(33)` takes is measured inside the same container or process the tasks run in, and subtracted.
+
+## Versions
+
+| engine | version | task runtime |
+|---|---|---|
+| Windmill | 1.811.1 (CE and EE) | CPython 3.12.13 (uv-managed job interpreter) |
+| Kestra | 2.0.2 (OSS) | CPython 3.13.15 in `python:3.13-slim` (Docker runner), 3.12.3 (Process runner) |
+| Airflow | 3.3.1, CeleryExecutor | CPython 3.13.14 |
+| Prefect | 3.8.6 | CPython 3.12.14 |
+| Temporal | 1.29.7, SDK 1.33.0 | CPython 3.11.16 |
+| Hatchet | v0.107.0, SDK 1.40.1 | CPython 3.12.14 |
+
+## Isolation tiers
+
+What a task runs in matters more than any knob, so rows are only comparable within a tier:
+
+| tier | Kestra | Windmill | others |
+|---|---|---|---|
+| sandbox per task | Docker runner, one container per task (Kestra's default) | [nsjail](../../../../advanced/27_security_isolation/index.mdx) (`DISABLE_NSJAIL=false`, CE) | - |
+| fresh process per task | `io.kestra.plugin.core.runner.Process` | default worker, subprocess per task | Airflow |
+| warm process | - | [dedicated workers](../../../../core_concepts/25_dedicated_workers/index.mdx) (EE) | Temporal, Hatchet (task in the worker process) |
+| function call | - | - | Prefect (task in the flow process) |
+
+The two engines that offer a choice of tier, Kestra and Windmill, were run in each tier, with each engine's default queue poll and with it tuned (Kestra `kestra.jdbc.queues.min-poll-interval` 25ms to 5ms, Windmill `SLEEP_QUEUE` 50ms to 5ms).
+
+`fibonacci_40_10`, median total:
+
+| tier | Kestra | Windmill |
+|---|---|---|
+| sandbox, default poll | 27.008s | 3.280s |
+| sandbox, tuned poll | 23.710s | 1.502s |
+| process, default poll | 3.473s | 3.156s |
+| process, tuned poll | 2.381s | 1.354s |
+
+`fibonacci_10_33`, overhead per task above measured compute:
+
+| tier | Kestra | Windmill |
+|---|---|---|
+| sandbox, default poll | 659.4ms | 83.1ms |
+| sandbox, tuned poll | 586.4ms | 43.4ms |
+| process, default poll | 89.6ms | 78.3ms |
+| process, tuned poll | 47.2ms | 41.6ms |
+
+A sandbox costs Windmill 1-4ms per task: nsjail sets up namespaces and seccomp around the process, with no image pull or container creation. Kestra's Docker runner costs ~545ms per task over its Process runner, almost all of it starting and removing a container.
+
+Neither engine keeps a warm process in the process tier: Kestra 2.0.2's Process runner starts a new `ProcessBuilder` for each task run. Per task on `fibonacci_40_10`, tuned:
+
+| | pickup (created to started) | in task (started to completed) | to next task (completed to created) |
+|---|---:|---:|---:|
+| Kestra, Process runner | 8.5ms | 37.0ms | 13.0ms |
+| Windmill | 3.0ms | 24.0ms | 7.0ms |
+
+## Ranking by tier
+
+Rankings only mean something within a tier. Each engine's best configuration is ranked within the tier; the order is the same with default settings.
+
+| tier | `fibonacci_40_10`, per task | `fibonacci_10_33`, overhead per task |
+|---|---|---|
+| sandbox per task | 1. Windmill + nsjail 37.5ms<br/>2. Kestra, Docker runner 592.8ms | 1. Windmill + nsjail 43.4ms<br/>2. Kestra, Docker runner 586.4ms |
+| fresh process per task | 1. Windmill 33.9ms<br/>2. Kestra, Process runner 59.5ms<br/>3. Airflow 227.6ms | 1. Windmill 41.6ms<br/>2. Kestra, Process runner 47.2ms<br/>3. Airflow 246.6ms |
+| warm process | 1. Windmill dedicated workers 9.4ms<br/>2. Temporal 19.0ms<br/>3. Hatchet 30.9ms | 1. Windmill dedicated workers 8.2ms<br/>2. Temporal 11.8ms<br/>3. Hatchet 35.8ms |
+| function call | Prefect 3.4ms (only engine in this tier) | Prefect 16.3ms (only engine in this tier) |
+
+Prefect has the lowest per-task time on `fibonacci_40_10` because its tasks are function calls inside the flow process. It records each task's state, but it does not queue the task, dispatch it to a worker or start a process for it. Every other engine here does at least the first two for every task. In exchange, Prefect tasks share one process and its dependencies, cannot be placed on different workers, and are not handed to another worker if the flow process dies.
+
+## All rows
+
+Rows not marked `_tuned`, `_process`, `_nsjail`, `_dedicated` or `_script` are each engine's default configuration.
+
+### fibonacci_40_10
+
+| engine | version | median total | per task | a task is |
+|---|---|---:|---:|---|
+| prefect | 3.8.6 | 0.137s | 3.4ms | in the flow process |
+| windmill_dedicated | 1.811.1 EE | 0.376s | 9.4ms | warm process, one script |
+| temporal_tuned | 1.29.7 | 0.760s | 19.0ms | in the worker process |
+| hatchet | v0.107.0 | 1.237s | 30.9ms | in the worker process |
+| windmill_tuned | 1.811.1 | 1.354s | 33.9ms | process per task |
+| windmill_script | 1.811.1 EE | 1.486s | 37.2ms | process per task |
+| windmill_nsjail_tuned | 1.811.1 | 1.502s | 37.5ms | nsjail sandbox per task |
+| kestra_process_tuned | 2.0.2 | 2.381s | 59.5ms | process per task |
+| temporal | 1.29.7 | 2.995s | 74.9ms | in the worker process |
+| windmill | 1.811.1 | 3.156s | 78.9ms | process per task |
+| windmill_nsjail | 1.811.1 | 3.280s | 82.0ms | nsjail sandbox per task |
+| kestra_process | 2.0.2 | 3.473s | 86.8ms | process per task |
+| airflow_tuned | 3.3.1 | 9.106s | 227.6ms | process per task |
+| kestra_tuned | 2.0.2 | 23.710s | 592.8ms | container per task |
+| kestra | 2.0.2 | 27.008s | 675.2ms | container per task |
+| airflow | 3.3.1 | 40.453s | 1011.3ms | process per task |
+
+### fibonacci_10_33
+
+| engine | version | median total | overhead/task | a task is |
+|---|---|---:|---:|---|
+| windmill_dedicated | 1.811.1 EE | 2.962s | 8.2ms | warm process, one script |
+| prefect | 3.8.6 | 2.997s | 16.3ms | in the flow process |
+| windmill_tuned | 1.811.1 | 3.185s | 41.6ms | process per task |
+| windmill_nsjail_tuned | 1.811.1 | 3.193s | 43.4ms | nsjail sandbox per task |
+| windmill_script | 1.811.1 EE | 3.281s | 40.1ms | process per task |
+| temporal | 1.29.7 | 3.468s | 11.8ms | in the worker process |
+| windmill | 1.811.1 | 3.494s | 78.3ms | process per task |
+| hatchet | v0.107.0 | 3.518s | 35.8ms | in the worker process |
+| windmill_nsjail | 1.811.1 | 3.585s | 83.1ms | nsjail sandbox per task |
+| kestra_process_tuned | 2.0.2 | 3.932s | 47.2ms | process per task |
+| kestra_process | 2.0.2 | 4.006s | 89.6ms | process per task |
+| airflow_tuned | 3.3.1 | 6.325s | 246.6ms | process per task |
+| kestra_tuned | 2.0.2 | 9.514s | 586.4ms | container per task |
+| kestra | 2.0.2 | 10.104s | 659.4ms | container per task |
+| airflow | 3.3.1 | 10.965s | 725.4ms | process per task |
+
+Totals on `fibonacci_10_33` mix in each engine's CPython speed; compare the overhead column.
+
+## Default vs tuned
+
+Each `_tuned` row changes exactly one setting from its default row:
+
+| row | setting | default | tuned | effect on `fibonacci_40_10` |
+|---|---|---|---|---|
+| `windmill_tuned` | `SLEEP_QUEUE` | 50ms | 5ms | 3.156s to 1.354s |
+| `windmill_nsjail_tuned` | `SLEEP_QUEUE`, with nsjail | 50ms | 5ms | 3.280s to 1.502s |
+| `kestra_tuned` | `kestra.jdbc.queues.min-poll-interval` | 25ms | 5ms | 27.0s to 23.7s |
+| `kestra_process_tuned` | same, Process runner | 25ms | 5ms | 3.47s to 2.38s |
+| `temporal_tuned` | `history.transferProcessorMaxPollRPS` | 20 | 1000 | 2.995s to 0.760s |
+| `airflow_tuned` | `scheduler_idle_sleep_time` and `load_examples` | 1s, true | 0.1s, false | 40.5s to 9.1s |
+
+`windmill_dedicated` and `windmill_script` are a pair: the same flow calling the same deployed script, run once on a dedicated worker and once on a normal worker. The difference between them, 37.2ms to 9.4ms per task, is the dedicated worker's effect.
+
+## Not measured
+
+The workloads are sequential, so these numbers show what it costs an engine to hand one task to the next. That is the cost on the critical path of any DAG. Throughput, parallel fan-out and scheduling under contention are not measured.

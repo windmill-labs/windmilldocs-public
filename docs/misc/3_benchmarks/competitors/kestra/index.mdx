@@ -1,6 +1,6 @@
 ---
 title: Kestra benchmark
-description: What are Kestra's benchmark results compared to other orchestration engines?
+description: What are Kestra's benchmark results compared to Windmill and other orchestration engines?
 ---
 
 import { EngineBenchmarks } from '@site/src/components/EngineBenchmarks';
@@ -18,11 +18,77 @@ import TabItem from '@theme/TabItem';
 </div>
 ## Summary
 
-[Kestra](https://kestra.io/) delivered middle-of-the-pack performance — relatively stable for long-running tasks, but slower than competitors in lightweight workloads. While more modern than [Airflow](../airflow/index.mdx) and [Prefect](../prefect/index.mdx), it falls short of the orchestration efficiency seen in [Temporal](../temporal/index.mdx), [Hatchet](../hatchet/index.mdx), or [Windmill](../windmill/index.mdx).
+Results from the [2026-09 run](../run_2026_09/index.mdx), on Kestra 2.0.2 (OSS). Raw data and harness: [windmill-benchmarks/competitors/2026-09](https://github.com/windmill-labs/windmill-benchmarks/tree/main/competitors/2026-09).
+
+In 2026-09, within each [isolation tier](../run_2026_09/index.mdx#ranking-by-tier), Kestra ranks 2nd of 2 when each task gets a sandbox (behind Windmill with nsjail), and 2nd of 3 when each task gets a fresh process (behind Windmill, ahead of Airflow).
+
+Kestra runs script tasks in a Docker container by default. The Process runner (`io.kestra.plugin.core.runner.Process`) runs them as a local process instead. The two are different isolation tiers, so each is compared with the Windmill configuration in the same tier: Docker with Windmill + [nsjail](../../../../advanced/27_security_isolation/index.mdx), Process with Windmill's default worker. Each tier was run with the default queue poll and with it tuned (Kestra `kestra.jdbc.queues.min-poll-interval` 25ms to 5ms, Windmill `SLEEP_QUEUE` 50ms to 5ms).
+
+40 tasks of `fibo(10)`, median total:
+
+| tier | Kestra | Windmill |
+|---|---|---|
+| sandbox, default poll | 27.008s | 3.280s |
+| sandbox, tuned poll | 23.710s | 1.502s |
+| process, default poll | 3.473s | 3.156s |
+| process, tuned poll | 2.381s | 1.354s |
+
+10 tasks of `fibo(33)`, overhead per task above measured compute:
+
+| tier | Kestra | Windmill |
+|---|---|---|
+| sandbox, default poll | 659.4ms | 83.1ms |
+| sandbox, tuned poll | 586.4ms | 43.4ms |
+| process, default poll | 89.6ms | 78.3ms |
+| process, tuned poll | 47.2ms | 41.6ms |
+
+Almost all of Kestra's default number is starting and removing a container: the Docker runner costs ~545ms per task over the Process runner. nsjail costs Windmill 1-4ms per task.
+
+The Process runner does not keep a warm process either: Kestra 2.0.2 starts a new process for every task run, as Windmill's default worker does. Per task on the 40-task workload, tuned:
+
+| | pickup | in task | to next task |
+|---|---:|---:|---:|
+| Kestra, Process runner | 8.5ms | 37.0ms | 13.0ms |
+| Windmill | 3.0ms | 24.0ms | 7.0ms |
 
 For a comparison that goes beyond performance, see [Windmill vs Kestra](../../../../compared_to/kestra.mdx).
 
-## Kestra setup
+## Kestra setup (2026-09)
+
+Kestra 2.0.2 standalone from the [official docker-compose.yml](https://kestra.io/docs/installation/docker-compose), Postgres 18, one AWS m7i.xlarge, with nothing else running on the box. The flow is N sequential `io.kestra.plugin.scripts.python.Script` tasks:
+
+```yaml
+id: fibonacci_40_10
+namespace: bench
+tasks:
+  - id: t000
+    type: io.kestra.plugin.scripts.python.Script
+    # Docker runner (default): no taskRunner set.
+    # Process runner rows add:
+    # taskRunner:
+    #   type: io.kestra.plugin.core.runner.Process
+    script: |
+      def fibo(n): return n if n <= 1 else fibo(n-1) + fibo(n-2)
+      print(fibo(10))
+  # ... t001 to t039, identical
+```
+
+Timings come from each task run's `state.histories` (`CREATED`, `RUNNING`, `SUCCESS`) in Kestra's REST API. The tuned rows add, and change nothing else:
+
+```yaml
+kestra:
+  jdbc:
+    queues:
+      min-poll-interval: 5ms
+```
+
+## 2025 run
+
+:::note Superseded
+This run used Kestra 0.22.3 with one cold run per engine and no warm-up. At that version Kestra slowed its queue polling to 1s after 5s of idle, which penalised the first tasks of a cold run. The image also shipped Python 3.10. It is kept for reference; use the 2026-09 results above.
+:::
+
+### Setup
 
 We set up Kestra version v0.22.3 using the [docker-compose.yml from their official Documentation](https://kestra.io/docs/installation/docker-compose). We made some adjustments to it to have a similar setup compared to the other orchestrator.
 
