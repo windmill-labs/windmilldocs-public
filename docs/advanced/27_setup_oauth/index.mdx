@@ -6,11 +6,15 @@ import DocCard from '@site/src/components/DocCard';
 
 # Setup OAuth and SSO
 
-Windmill supports Single Sign-On for [Google](#google-login), [Microsoft](#microsoft), [Okta](#okta), [GitHub](#github), [GitLab](#gitlab), [Jumpcloud](#jumpcloud), [Keycloak](#keycloak), [Authentik](#authentik), [Authelia](#authelia), [Kanidm](#kanidm), [Zitadel](#zitadel), [Nextcloud](#nextcloud), [PocketID](#pocketid) and domain restriction.
+This page covers the two things an OAuth provider can do on a Windmill instance:
 
-Windmill supports [Slack](#slack), [Microsoft Teams](#microsoft-teams), [GitHub](#github-1), [GitLab](#gitlab-1), [Bitbucket](#bitbucket), [Google Sheets](#google-sheets), [Google Drive](#google-drive-gdrive), [Gmail](#gmail), [Google Calendar](#google-calendar-gcal), [Google Forms](#google-forms-gforms), [Google Cloud](#google-cloud-gcloud), [Google Workspace](#google-workspace-gworkspace), [Basecamp](#basecamp), [Notion](#notion), [LinkedIn](#linkedin), [QuickBooks](#quickbooks), [Visma](#visma), [Snowflake](#snowflake), and [Custom OAuth](#custom-oauth-1). Providers can be connected through the browser sign-in flow or, for server-to-server integrations, through the [client credentials](#client-credentials) grant.
+- [SSO](#sso): users log in to Windmill with their account at an identity provider.
+- [OAuth](#oauth): users create [resources](../../core_concepts/3_resources_and_types/index.mdx) whose token Windmill gets from a third-party service and keeps fresh, instead of pasting an API key.
 
-On [self-hosted instances](../../advanced/1_self_host/index.mdx), OAuth configuration are set in the [instance settings](../../advanced/18_instance_settings/index.mdx).
+The two are configured separately, except for GitHub and GitLab, where one entry serves both: enabling either for SSO also offers it for resources, and the reverse.
+Its OAuth app then has to accept both redirect URIs.
+On [self-hosted instances](../../advanced/1_self_host/index.mdx), a [superadmin](../../core_concepts/16_roles_and_permissions/index.mdx#superadmin) sets them in the [instance settings](../../advanced/18_instance_settings/index.mdx#authoauth), under Authentication.
+The redirect URLs on this page are built from the instance [base URL](../../advanced/18_instance_settings/index.mdx#base-url), written `<YOUR_INSTANCE>` below, so set it first.
 
 <div className="grid grid-cols-2 gap-6 mb-4">
 	<DocCard
@@ -24,7 +28,18 @@ On [self-hosted instances](../../advanced/1_self_host/index.mdx), OAuth configur
 
 ![Setup SSO](./setup_sso.webp)
 
-We recommend using a private navigation tab to test the new settings as soon as they are saved by refreshing the login page as a non authed user.
+Setup steps below cover [Google](#google-login), [Microsoft](#microsoft), [Okta](#okta), [GitHub](#github), [GitLab](#gitlab), [Jumpcloud](#jumpcloud), [Keycloak](#keycloak), [Authentik](#authentik), [Authelia](#authelia), [Kanidm](#kanidm), [Zitadel](#zitadel), [Nextcloud](#nextcloud) and [PocketID](#pocketid).
+Any other OAuth 2.0 identity provider can be added as a [custom SSO client](#custom-oauth).
+For SAML, see [SAML and SCIM](../28_saml_and_scim/index.mdx).
+
+Every provider is registered the same way: create an OAuth client at the identity provider with the redirect URI `https://<YOUR_INSTANCE>/user/login_callback/<provider>`, then enable the provider in the instance settings and paste the client ID and client secret.
+To test, save the settings and open the login page in a private window.
+
+On Community Edition and the Pro plan of [Enterprise Edition](/pricing), the number of SSO users is limited to 10.
+
+By default, a first SSO login creates the user's Windmill account.
+To only let in users that were [added to the instance](../18_instance_settings/index.mdx#global-users) beforehand, turn on "Require users to have been added manually to Windmill to sign in through SSO".
+Some entries, Google for example, also take a list of allowed domains: a login whose email is on another domain is rejected.
 
 Each SSO provider, built-in or [custom](#custom-oauth), has a "Send PKCE" toggle that adds a PKCE code challenge (S256) to the login.
 It applies to SSO logins only, not to [OAuth](#oauth) resource connections.
@@ -36,7 +51,7 @@ Turn it off only if your provider rejects logins that carry a code challenge.
 By default, logging out of Windmill ends only the Windmill session, so a user still signed in to the provider is logged straight back in by the next SSO login.
 To sign them out of the provider too, set the provider's optional "Provider sign-out URL" to its OIDC `end_session_endpoint` (the `logout_url` field of its entry in the `oauths` setting) and allow `<your Windmill URL>/user/login` as a post-logout redirect URI in the provider.
 
-On [Enterprise Edition](/pricing), an OIDC provider that returns a groups claim in its userinfo response can also drive membership in [instance groups](../../core_concepts/8_groups_and_folders/index.mdx#instance-groups) linked to an IdP group at each login: see [login-time group sync](../28_saml_and_scim/index.mdx#login-time-group-sync-from-the-idp-groups-claim).
+On Enterprise Edition, an OIDC provider that returns a groups claim in its userinfo response can also drive membership in [instance groups](../../core_concepts/8_groups_and_folders/index.mdx#instance-groups) linked to an IdP group at each login: see [login-time group sync](../28_saml_and_scim/index.mdx#login-time-group-sync-from-the-idp-groups-claim).
 
 For an OIDC provider, Windmill reads the user's email from the `email` userinfo claim and the username of a new account from `preferred_username`.
 [GitHub](#github) and [Nextcloud](#nextcloud) take the email from their own API instead.
@@ -69,7 +84,7 @@ First, you need to create a Google OAuth Client:
 - Click Create.
 - Copy the **Client ID** and **Client Secret** from the "OAuth Client" modal.
 
-[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "Google" and set client id, org and client secret.
+[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "google" and set the client ID and client secret.
 
 ### Microsoft
 
@@ -78,13 +93,12 @@ Login: `https://<YOUR_INSTANCE>/user/login`
 
 Create a new OAuth 2.0 Client in [Microsoft portal](https://portal.azure.com/#blade/Microsoft_AAD_RegisteredApps/ApplicationsListBlade).
 
-In the "Authentication" tab, set the redirect URI to `BASE_URL/user/login_callback/microsoft`, the logout channel to
-`BASE_URL/auth/logout` where BASE_URL is what you configured as core BASE_URL.
-Also set "Accounts in any organizational directory (Any Microsoft Entra ID tenant -
-Multitenant) and personal Microsoft accounts (e.g. Skype, Xbox)", you can restrict the
-emails directly in Windmill using the "allowed_domains" setting.
+In the "Authentication" tab, set the redirect URI to `https://<YOUR_INSTANCE>/user/login_callback/microsoft` and the logout channel to `https://<YOUR_INSTANCE>/auth/logout`.
+Under "Supported account types", choose who can sign in.
 
-[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "microsoft" and set client id, org and client secret.
+[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "microsoft" and set the client ID, client secret and tenant ID.
+With a tenant ID, logins go through that tenant's endpoint.
+Without one, Windmill uses Microsoft's `common` endpoint, which accepts every account type the app registration allows.
 
 ### Okta
 
@@ -107,19 +121,19 @@ From your Admin page, setup Windmill using the service flow:
 3. For Refresh Token, select "Rotate token after every use".
 4. Under "LOGIN", set the following:
 
-   - "Sign-in redirect URIs" `https://<your windmill's public hostname as configured in values.yaml>/user/login_callback/okta/`
-   - "Sign-out redirect URIs" `https://<your windmill's public hostname as configured in values.yaml>`
+   - "Sign-in redirect URIs" `https://<YOUR_INSTANCE>/user/login_callback/okta`
+   - "Sign-out redirect URIs" `https://<YOUR_INSTANCE>`
    - "Login initiated by" `App Only`
-   - "Initiate login URI" `https://<your windmill's public hostname as configured in values.yaml>/user/login`
+   - "Initiate login URI" `https://<YOUR_INSTANCE>/user/login`
 
-[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "okta" and set client id, org and client secret.
+[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "okta" and set your Okta org (or custom domain), client ID and client secret.
 
 ### GitHub
 
 Redirect URI: `https://<YOUR_INSTANCE>/user/login_callback/github`
 Login: `https://<YOUR_INSTANCE>/user/login`
 
-[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "github" and set client id, org and client secret.
+[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "github" and set the client ID and client secret.
 
 ### GitLab
 
@@ -128,7 +142,7 @@ Login: `https://<YOUR_INSTANCE>/user/login`
 
 Create an OAuth application in GitLab (User settings or Group settings > Applications) with the redirect URI above and the `read_user` and `openid` scopes.
 
-[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "gitlab" and set client id, org and client secret.
+[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "gitlab" and set the client ID and client secret.
 
 ### Jumpcloud
 
@@ -144,17 +158,19 @@ Login: `https://<YOUR_INSTANCE>/user/login`
 Client Authentication Type: Client Secret Basic
 Attribute Mapping, Standard Scopes: Check Email
 
-Add the proper groups then click save. You should see your Client ID and Client Secret on the next screen then add the following entry "jumpcloud":
+Add the proper groups then click save.
+The next screen shows your Client ID and Client Secret.
 
-[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "jumpcloud" and set client id and client secret, and "Client Authentication Type" to "Client Secret Basic"
+[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "jumpcloud" and set the client ID and client secret.
 
 ![Jumpcloud](./jumpcloud.png.webp)
 
 ### Keycloak
 
-Set up your realm in Keycloak, then enable Keycloak in [Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO.
+Set up your realm in Keycloak and create a client with the redirect URI `https://<YOUR_INSTANCE>/user/login_callback/keycloak`.
+Windmill requests the `openid` and `offline_access` scopes, so add the `offline_access` client scope to the Keycloak client.
 
-You need to add the following client scope to keycloak client: offline_access
+[Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> toggle "keycloak" and set the realm URL (for example `https://<KEYCLOAK_HOST>/realms/<realm>`), client ID and client secret.
 
 ### Authentik
 
@@ -172,7 +188,7 @@ To integrate Windmill with Authentik as an OAuth provider, follow these steps:
 2. **Instance settings in Windmill**:
    - Go to [Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO.
    - Toggle "authentik" and enter:
-     - **Authentik URL**: `https://<AUTHENTIK_HOST>/application/o/authorize/`
+     - **Authentik URL**: the base URL, `https://<AUTHENTIK_HOST>`. Windmill appends `/application/o/authorize/` and the other endpoint paths.
      - **Client ID**: [from Authentik]
      - **Client Secret**: [from Authentik]
    - Save your settings.
@@ -193,7 +209,7 @@ To integrate Windmill with Authelia as an OAuth provider, follow these steps:
 2. **Instance settings in Windmill**:
    - Go to [Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO.
    - Toggle "authelia" and enter:
-     - **Authelia URL**: `https://<AUTHELIA_URL>/api/oidc/authorization`
+     - **Authelia URL**: the base URL, `https://<AUTHELIA_URL>`. Windmill appends `/api/oidc/authorization` and the other endpoint paths.
      - **Client ID**: [from Authelia]
      - **Client Secret**: [from Authelia]
    - Save your settings.
@@ -212,7 +228,7 @@ To integrate Windmill with Kanidm as an OAuth provider, follow these steps:
 2. **Instance settings in Windmill**:
    - Go to [Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO.
    - Toggle "kanidm" and enter:
-     - **Kanidm URL**: `https://<KANIDM_URL>/ui/oauth2`
+     - **Kanidm URL**: the base URL, `https://<KANIDM_URL>`. Windmill appends `/ui/oauth2` and the other endpoint paths.
      - **Client ID**: [from Kanidm]
      - **Client Secret**: [from Kanidm]
    - Save your settings.
@@ -232,7 +248,7 @@ To integrate Windmill with Zitadel as an OAuth provider, follow these steps:
 2. **Instance settings in Windmill**:
    - Go to [Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO.
    - Toggle "zitadel" and enter:
-     - **Zitadel URL**: `https://<ZITADEL_URL>/oauth/v2/authorize`
+     - **Zitadel URL**: the base URL, `https://<ZITADEL_URL>`. Windmill appends `/oauth/v2/authorize` and the other endpoint paths.
      - **Client ID**: [from Zitadel]
      - **Client Secret**: [from Zitadel]
    - Save your settings.
@@ -280,14 +296,30 @@ To integrate Windmill with Nextcloud as an OAuth provider, follow these steps:
 
 ### Custom OAuth
 
-You can use other custom SSO clients from the [Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO and provide a client id to 'Add custom SSO client'.
+On Enterprise Edition, any other OAuth 2.0 identity provider can be used for SSO: [Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> SSO -> "Add custom SSO client".
+The name you give the client is the last segment of its redirect URI, `https://<YOUR_INSTANCE>/user/login_callback/<name>`.
+Fill in the provider's authorization, token and userinfo URLs and the scopes to request.
 
 ## OAuth
 
-When one of the OAuth options is set, you will be able to create a specific [resource](../../core_concepts/3_resources_and_types/index.mdx) containing a 'token' automatically generated by the third-party provider.
-To test it after setting an oauth client, go to the Resources menu and create a new one of the type of your oauth client (i.e. a '[github](https://hub.windmill.dev/?app=github)' resource if you set GitHub OAuth).
+An OAuth provider configured here lets users create a [resource](../../core_concepts/3_resources_and_types/index.mdx) of the same name from the "Add resource" button of the Resources page.
+Windmill gets the token from the provider, stores it in a [secret variable](../../core_concepts/2_variables_and_secrets/index.mdx) referenced by the resource's `token` field, and refreshes it when it is read after it has expired.
 
 ![Setup OAuth](./setup_oauth.webp)
+
+To add a provider:
+
+1. Register an OAuth app (also called client or integration) at the provider, with the redirect URL `https://<YOUR_INSTANCE>/oauth/callback/<name>`, where `<name>` is the provider's name in Windmill, such as `github` or `gsheets`.
+2. In [Instance settings](../18_instance_settings/index.mdx#authoauth) -> Authentication -> OAuth, pick the provider under "Add OAuth client" and paste the app's client ID and client secret. The entry shows the exact redirect URL to register. Slack and Microsoft Teams have their own toggles above that menu.
+3. Check that the workspace has a [resource type](../../core_concepts/3_resources_and_types/index.mdx) with the provider's name. That is the case for built-in providers once resource types are [synced with the hub](../../core_concepts/3_resources_and_types/index.mdx#sync-resource-types-with-windmillhub).
+4. Test it by creating a resource of that type.
+
+The "Add OAuth client" menu lists the built-in providers.
+This page has provider-specific steps for [Slack](#slack), [Microsoft Teams](#microsoft-teams), [GitHub](#github-1), [GitLab](#gitlab-1), [Bitbucket](#bitbucket), [Google Sheets](#google-sheets), [Google Drive](#google-drive-gdrive), [Gmail](#gmail), [Google Calendar](#google-calendar-gcal), [Google Forms](#google-forms-gforms), [Google Cloud](#google-cloud-gcloud), [Google Workspace](#google-workspace-gworkspace), [Basecamp](#basecamp), [Notion](#notion), [LinkedIn](#linkedin), [QuickBooks](#quickbooks), [Visma](#visma), [Snowflake](#snowflake) and [Azure](#azure-oauth).
+For a service that is not in the menu, add a [custom OAuth](#custom-oauth-1) provider.
+
+A connection normally uses the authorization code grant: the user logs in to the provider in a browser window, and the resource acts as that user.
+Providers that support the [client credentials](#client-credentials) grant can also be connected as an app, with no user login.
 
 ### Slack
 
@@ -511,7 +543,7 @@ Users can pick further scopes when connecting; those marked "(admin consent)" ne
   - Authorized Redirect URLs: `https://<YOUR_INSTANCE>/oauth/callback/gsheets`
 - Click Create.
 - Copy the **Client ID** and **Client Secret** from the "OAuth Client" modal.
-- [Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> OAuth -> Add OAuth client -> "gsheet", then set the client id and client secret
+- [Instance settings](../../advanced/18_instance_settings/index.mdx#authoauth) -> Authentication -> OAuth -> Add OAuth client -> "gsheets", then set the client id and client secret.
 
 The same steps apply to enable more APIs (**Gmail**, **Gdrive**, etc.) on your Google Account to set up the resources in Windmill.
 
@@ -674,68 +706,73 @@ Now depending on which application you're trying to use you, you will need to as
 
 ![Azure Windmill](./azure_oauth_windmill.png.webp)
 
-### Custom OAuth
+### Custom OAuth {#custom-oauth-1}
 
-Under [Enterprise Edition](/pricing), you can add a completely custom OAuth without requiring a dev setup. The item accepts an extra optional field: `connect_config` or `login_config` of type OAuthConfig:
+On [Enterprise Edition](/pricing), you can add a provider that is not built in: [Instance settings](../18_instance_settings/index.mdx#authoauth) -> Authentication -> OAuth -> "Add OAuth client" -> "Custom OAuth client".
 
+The name you give it sets two things:
+
+- It is the last segment of the redirect URL to register at the provider, `https://<YOUR_INSTANCE>/oauth/callback/<name>`.
+- Connecting needs a [resource type](../../core_concepts/3_resources_and_types/index.mdx) with exactly that name in the workspace, with a `token` property of type string. Custom providers have no resource type on the hub, so create it with "Add resource type" on the Resources page. That form prefixes names with `c_` unless a workspace admin turns the prefix off, so either turn it off or include `c_` in the provider's name.
+
+The provider's Auth URL and Token URL come from its OAuth documentation.
+The other fields (scopes, extra query arguments for the authorize and token requests, and whether the client ID and secret are sent in the request body instead of basic auth) are only needed when the provider requires them.
+
+A provider can also be offered with the [client credentials](#client-credentials) grant, alone or next to authorization code.
+For one that only supports client credentials, leave the Auth URL empty.
+
+In the `oauths` setting of [instance settings as code](../../core_concepts/57_infrastructure_as_code/index.mdx#global-settings), a custom provider is an entry with a `connect_config` (`login_config` for a [custom SSO client](#custom-oauth)):
+
+```yaml
+oauths:
+  acme:
+    id: "client-id"
+    secret: "client-secret"
+    grant_types: ["authorization_code"] # and/or "client_credentials"
+    connect_config:
+      auth_url: "https://acme.example.com/oauth/authorize"
+      token_url: "https://acme.example.com/oauth/token"
+      scopes: ["read"] # optional
+      extra_params: {} # optional, added to the authorize request
+      extra_params_callback: {} # optional, added to the token request
+      req_body_auth: false # optional, true sends the client ID and secret in the request body
 ```
-interface OAuthConfig {
-    auth_url: string,
-    token_url: string,
-    userinfo_url?: string,
-    scopes?: string[],
-    extra_params?: Record<string, string>,
-    extra_params_callback?: Record<string, string>,
-    req_body_auth?: bool
-}
-```
 
-`connect_config` is used for resources, and `login_config` for SSO.
-
-For a provider that only supports the [client credentials](#client-credentials) grant, leave the Auth URL empty and fill in the Token URL: the provider is then offered exclusively with server-to-server authentication.
-
-As for any OAuth setting, the connect dialog only lists the provider if a [resource type](../../core_concepts/3_resources_and_types/index.mdx) with exactly the same name exists in the workspace. Custom providers have no resource type on the hub, so create one from the Resources page with "Add resource type", using the same name as the OAuth entry and with at least a `token` property of type string.
-
-Once you have validated your custom item, we would be grateful if you could open a PR. See [Contributor's guide](../../misc/4_contributing/index.md) for more details.
+Once you have validated your custom provider, we would be grateful if you could open a PR to make it built in.
+See the [contributor's guide](../../misc/4_contributing/index.md) for more details.
 
 ### Client credentials
 
-Available on [Enterprise Edition](/pricing).
+Available on Enterprise Edition.
 
-The authorization code grant used by most integrations requires a browser step: the user signs in to the provider and authorizes Windmill. The client credentials grant is the server-to-server alternative. Windmill exchanges a client ID and secret directly against the provider's token endpoint, with no browser window and no user consent. The resulting token is stored in a linked [secret variable](../../core_concepts/2_variables_and_secrets/index.mdx) and refreshed automatically before expiration, exactly like an authorization code token.
+With the client credentials grant, Windmill exchanges a client ID and secret for a token directly at the provider's token endpoint.
+Nobody logs in, and the resource acts as the OAuth app those credentials belong to, not as a user.
+Use it for server-to-server integrations, where access should not depend on one person's account.
 
-It is available for the built-in providers that support it, and for any [custom OAuth](#custom-oauth-1) provider.
-
-#### Choose the grant type
-
-In [Instance settings](../18_instance_settings/index.mdx#authoauth) -> Authentication -> OAuth, each provider entry has a "These credentials are for" selector:
-
-| Choice | Behavior |
-| ------ | -------- |
-| Authorization code | Users sign in through a browser popup using the instance's client ID and secret. |
-| Client credentials | Server-to-server token exchange, no browser step. Custom providers require a Token URL in their `connect_config`. |
-| Both | Both flows are offered, and users pick one when creating the resource. |
-
-The selector is shown for custom providers and for built-in providers that support both grants. Built-in providers that only support one grant use it implicitly.
+It is available on the built-in providers that support it, and on any [custom OAuth](#custom-oauth-1) provider whose entry has "Supports client credentials" on and a Token URL.
 
 #### Shared or per-resource client credentials
 
-Once the client credentials grant is enabled, whether one client is shared by the whole instance depends on whether you fill in the credentials:
+The resource acts as one of two apps:
 
-- Client ID and Client Secret filled in: every connection uses that single service account. The secret stays server-side and users enter nothing. Rotating it in instance settings takes effect immediately for all connections using it.
-- Client ID and Client Secret left empty: the provider becomes bring-your-own. Each user enters their own client ID and secret when creating a resource. Those credentials are stored on that resource's OAuth account and reused for its own token refreshes, so each resource refreshes independently. The rest of the configuration (token URL, scopes, extra params) stays shared, defined once in instance settings.
+- The user's own app.
+  The user enters a client ID and secret when connecting, and they are stored with that connection only.
+  On a built-in provider this needs no instance setup at all.
+- The instance's app, with "Shared client credentials" on in the provider's entry.
+  Users connect without entering anything and never see the secret.
 
-![Custom OAuth entry configured for bring-your-own client credentials](./oauth_client_credentials_settings.png.webp 'Custom OAuth entry configured for bring-your-own client credentials')
+With sharing on, any user of any workspace, [operators](../../core_concepts/16_roles_and_permissions/index.mdx#workspace-roles) excepted, can create a resource that acts as the shared app.
+Only share an app whose access all of them may have, and keep the others per-resource.
+
+A rotated secret applies to every shared connection at its next token refresh, and turning sharing off makes those connections fail at theirs.
+Per-resource connections are not affected by either.
+
+In the `oauths` setting of [instance settings as code](../../core_concepts/57_infrastructure_as_code/index.mdx#global-settings), an entry whose `grant_types` include `client_credentials` and that has an `id` and a `secret` is shared unless it sets `share_client_credentials: false`.
+
+![Custom OAuth entry with shared client credentials](./oauth_shared_client_credentials_settings.webp 'Custom OAuth entry with shared client credentials')
 
 #### Create a resource with your own credentials
 
-From the Resources page, "Add resource" lists each provider once, and picking one opens a step to choose how to connect:
-
-- "Connect as this instance's app" uses the client ID and secret of the instance entry, so no credential form is shown. It is offered when the instance entry carries them.
-- "Connect as your own app" opens the bring-your-own form, where you enter your own client ID and secret. On a provider with instance-level credentials, this is how you override them.
-
-If a provider configured with empty client ID and secret is not in the list, the workspace is missing a resource type with the same name - create it as described in [Custom OAuth](#custom-oauth-1), or sync the resource types with the hub.
-
-![Bring-your-own client credentials form](./oauth_client_credentials_form.png.webp 'Bring-your-own client credentials form')
-
-Besides the client ID and secret, the form exposes an optional "Token URL override" that points this one resource at a different token endpoint than the provider's configured one. It is stored with the connection and reused on refresh. Built-in providers whose token endpoint is derived from an instance name (Coupa, ServiceNow) ask for that instance name instead, and the endpoint is built from it.
+When you connect with your own client ID and secret, an optional "Token URL override" points this one resource at another token endpoint than the provider's.
+It is stored with the connection and reused on refresh.
+Built-in providers whose token endpoint is derived from an instance name (Coupa, ServiceNow) ask for that instance name instead, and the endpoint is built from it.
