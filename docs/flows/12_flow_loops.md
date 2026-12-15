@@ -38,6 +38,10 @@ src="/videos/iterator_prefill.mp4"
 
 If set to `true`, the loop will continue to the next item even if the current item failed.
 
+With Skip failure on, `Limit failed iterations` (`failure_threshold` in [OpenFlow](../openflow/index.mdx)) fails the loop with an error named `FailureThresholdReached` once that many iterations have failed.
+The threshold is a number or an expression evaluated when the loop starts, for example `Math.ceil(flow_input.targets.length * 0.1)` for 10% of the items.
+A parallel loop cancels the iterations not started yet and lets the running ones finish, so set [Parallelism](#parallelism) to bound how many run past the threshold.
+
 ### Run in parallel
 
 If set to `true`, all iterations will be run in parallel.

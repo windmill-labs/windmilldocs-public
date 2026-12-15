@@ -146,7 +146,7 @@ IAM RDS authentication is only available in Windmill [Enterprise Edition](/prici
    This tells RDS to accept IAM tokens for authentication. See [AWS documentation](https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/UsingWithRDS.IAMDBAuth.DBAccounts.html).
 
 3. **Add IAM policy for database access**
-   ```json
+   ```json fill
    {
      "Effect": "Allow",
      "Action": "rds-db:connect",
@@ -158,7 +158,7 @@ IAM RDS authentication is only available in Windmill [Enterprise Edition](/prici
 #### Configuration
 
 Set the `DATABASE_URL` with `iamrds` as the password:
-```
+```text fill
 postgresql://postgres:iamrds@<rds-endpoint>/windmill
 ```
 
@@ -289,7 +289,7 @@ We will create 6 tasks definitions here:
 
 The following fields needs to be set manually: `LATEST_RELEASE`, `DB_PASSWORD`, `DB_HOSTNAME` and `ECS_TASK_EXECUTION_ROLE_ARN`.
 
-```json
+```json fill
 {
 	"containerDefinitions": [
 		{
@@ -385,7 +385,7 @@ The following fields needs to be set manually: `LATEST_RELEASE`, `DB_PASSWORD`, 
 
 The following fields needs to be set manually: `LATEST_RELEASE`, `DB_PASSWORD`, `DB_HOSTNAME` and `ECS_TASK_EXECUTION_ROLE_ARN`.
 
-```json
+```json fill
 {
 	"containerDefinitions": [
 		{
@@ -478,7 +478,7 @@ The following fields needs to be set manually: `LATEST_RELEASE`, `DB_PASSWORD`, 
 
 The following fields needs to be set manually: `LATEST_RELEASE`, `DB_PASSWORD`, `DB_HOSTNAME` and `ECS_TASK_EXECUTION_ROLE_ARN`.
 
-```json
+```json fill
 {
 	"containerDefinitions": [
 		{
@@ -571,7 +571,7 @@ The following fields needs to be set manually: `LATEST_RELEASE`, `DB_PASSWORD`, 
 
 The following field needs to be set manually: `ECS_TASK_EXECUTION_ROLE_ARN`.
 
-```json
+```json fill
 {
 	"containerDefinitions": [
 		{
@@ -658,7 +658,7 @@ The following field needs to be set manually: `ECS_TASK_EXECUTION_ROLE_ARN`.
 
 The following field needs to be set manually: `ECS_TASK_EXECUTION_ROLE_ARN`.
 
-```json
+```json fill
 {
 	"containerDefinitions": [
 		{

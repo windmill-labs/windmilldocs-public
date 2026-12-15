@@ -237,6 +237,7 @@ From there you can:
 
 - Create a **New** migration with `Up` / `Down` SQL editors, and optionally **Create and run** it in one step (the insert is reverted if the run fails). The schema picker writes the [`-- schemas`](#schema-scope) line.
 - **Run** or **Revert** an individual migration, or **Run all** pending migrations. A status dot shows whether each migration has been applied (green), is not yet applied (orange), or has an unknown state (grey).
+- **Edit** a migration's `Up` / `Down` SQL, including one already applied. Saving never runs anything: an applied migration whose `up` SQL changed shows as **modified since run** until it is reverted and run again, or its SQL is changed back.
 - **Generate initial migration**, which snapshots the data table's current schema into a first migration and marks it as already applied (with no `down`), so it is never re-run. This is useful to bring an existing data table under migration control.
 
 Running or reverting a migration out of order (one that has earlier un-run migrations, or later applied ones, whose [scope](#schema-scope) overlaps its own) asks for confirmation first, and deletions always confirm.

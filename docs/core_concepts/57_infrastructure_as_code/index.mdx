@@ -59,7 +59,7 @@ worker_configs:
 
 All fields are optional. Only include the settings you want to manage.
 
-```yaml
+```yaml fill="base_url=https://windmill.example.com, license_key=your-license-key, smtp_host=smtp.example.com, smtp_password=your-smtp-password, Google client ID=google-client-id, Google client secret=google-client-secret"
 global_settings:
   base_url: "https://windmill.example.com"
   retention_period_secs: 2592000    # 30 days
@@ -78,7 +78,7 @@ global_settings:
     smtp_from: "windmill@example.com"
     smtp_tls_implicit: false
     smtp_username: "windmill"
-    smtp_password: "smtp-password"
+    smtp_password: "your-smtp-password"
 
   # OAuth / SSO providers
   oauths:
@@ -157,7 +157,7 @@ Once the operator is enabled, it is the source of truth. Any settings changed di
 
 Enable the operator and provide your instance spec in a single `helm install`:
 
-```yaml
+```yaml fill="base_url=https://windmill.example.com"
 # values.yaml
 windmill:
   operator:
@@ -187,7 +187,7 @@ This deploys the operator, creates a ConfigMap with your instance spec, and sets
 
 Instead of providing `instanceSpec` in your Helm values, you can manage the ConfigMap yourself:
 
-```yaml
+```yaml fill="base_url=https://windmill.example.com, smtp_host=smtp.example.com"
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -258,7 +258,7 @@ The `sync-config` subcommand reads a YAML config file, resolves `envRef` referen
 
 Create a config file (`windmill-config.yaml`):
 
-```yaml
+```yaml fill="base_url=https://windmill.example.com"
 global_settings:
   base_url: "https://windmill.example.com"
   license_key:
@@ -300,10 +300,10 @@ services:
 
 Set your secrets in a `.env` file (not committed to version control):
 
-```env
+```env fill="Database password=changeme, WM_LICENSE_KEY=your-license-key, SMTP_PASSWORD=your-smtp-password"
 DATABASE_URL=postgres://postgres:changeme@db/windmill
 WM_IMAGE=ghcr.io/windmill-labs/windmill-ee:main
-WM_LICENSE_KEY=your-license-key-here
+WM_LICENSE_KEY=your-license-key
 SMTP_PASSWORD=your-smtp-password
 ```
 
@@ -335,7 +335,7 @@ Sensitive values (license key, SMTP password, OAuth secrets) should not be store
 
 Use `envRef` to read a value from the process environment at sync time. Works everywhere (Docker Compose, Kubernetes, VMs).
 
-```yaml
+```yaml fill="GitHub client ID=github-client-id"
 global_settings:
   license_key:
     envRef: "WM_LICENSE_KEY"
@@ -472,7 +472,7 @@ Instance configuration (global settings, worker groups) is distinct from workspa
 
 ### Quick example
 
-```bash
+```bash fill="Workspace ID=my-workspace, Instance URL=https://windmill.example.com"
 # Install the CLI
 npm install -g windmill-cli
 

@@ -40,12 +40,12 @@ When using a custom script, you'll need to provide a path to script in the [admi
 
 The arguments that are passed to the script are: worker group, desired workers, reason, and event type. For instance, if you are using Kubernetes, you can use the following script:
 
-```bash
+```bash fill
 worker_group="$1"
 desired_workers="$2"
 reason="$3"
 event_type="$4"
-namespace="mynamespace"
+namespace="<windmill-namespace>"
 
 echo "Applying $event_type of $desired_workers to $worker_group bc $reason"
 
@@ -80,7 +80,7 @@ enterprise:
 
 Sometimes creating a Role/RoleBinding is forbidden by RBAC or rejected by an admission controller, that's why you might want to do this outside this helm release.
 
-```yaml
+```yaml fill
 apiVersion: rbac.authorization.k8s.io/v1
 kind: Role
 metadata:
@@ -116,8 +116,8 @@ roleRef:
 
 You need to bind the role to the correct ServiceAccount which is bound to 'fullname' (the name you gave to your windmill deployment). You can verify which ServiceAccount name you have by running:
 
-```bash
-kubectl get serviceaccount -n <your-namespace>
+```bash fill
+kubectl get serviceaccount -n <windmill-namespace>
 ```
 
 Look for the non-default ServiceAccount name.

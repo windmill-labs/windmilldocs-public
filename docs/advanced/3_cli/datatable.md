@@ -155,6 +155,7 @@ Each migration is shown with its timestamp, name, the schemas it declares (`whol
 | Status                 | Meaning                                                                 |
 | ---------------------- | ----------------------------------------------------------------------- |
 | `ran`                  | Already applied to the datatable                                        |
+| `ran, modified since`  | Applied, but its up SQL on the workspace has changed since, so the datatable ran an earlier version |
 | `pending`              | On the workspace but not applied yet                                    |
 | `pending (not pushed)` | Only in your local files; `migrate up` pushes and runs it as well       |
 | `unknown`              | The applied state could not be read                                     |

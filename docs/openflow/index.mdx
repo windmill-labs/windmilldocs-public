@@ -219,6 +219,7 @@ type ForloopFlow = {
   skip_failures?: boolean;
   parallel?: boolean;
   parallelism?: InputTransform;
+  failure_threshold?: InputTransform;
 };
 
 type WhileloopFlow = {
@@ -227,6 +228,7 @@ type WhileloopFlow = {
   skip_failures?: boolean;
   max_iterations?: number;
   max_duration_secs?: number;
+  failure_threshold?: InputTransform;
 };
 
 type BranchOne = {

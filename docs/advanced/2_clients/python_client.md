@@ -123,5 +123,8 @@ The helpers return raw credentials when you pass a resource path (e.g. `wmill.bo
 ## Notes
 
 - The Python client automatically uses the `WM_TOKEN` environment variable for authentication when running inside Windmill
+- Read requests (such as `get_variable`, `get_resource` and job status or results) that get a 429, 502, 503 or 504 response are retried up to 3 times, 1s, 2s and 4s apart, or after the server's `Retry-After` delay, with at most 15 seconds of waiting per request.
+  Other statuses and write requests are not retried.
+  When calling `Windmill.get` directly, pass `retry_transient=False` to disable the retries or `retry_budget=<seconds>` to wait less.
 - The client is not thread or multi-processing safe. When using multithreading or multiprocessing, create a separate client instance per thread/process using `wmill.Windmill()`
 - For complete API reference with all methods and parameters, see the [Python SDK documentation](https://app.windmill.dev/pydocs/wmill.html)

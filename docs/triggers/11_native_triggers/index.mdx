@@ -24,7 +24,7 @@ Each trigger acts as one connected account of the service, its [connection](#con
 
 The general setup follows two steps:
 
-1. **Configure the OAuth app** of the service in workspace settings (an admin does this once, unless the instance shares one)
+1. **Configure the OAuth app** of the service in workspace settings (an admin does this once, unless the instance has one)
 2. **Create a trigger** on a script or flow, picking the account it acts as and configuring which events to watch
 
 ---
@@ -45,11 +45,8 @@ A broader scope covers a narrower one with the same prefix: `https://www.googlea
 
 For GitHub, the OAuth scope used is `repo`.
 
-A superadmin can share the [instance-level](../../advanced/18_instance_settings/index.mdx) Google, GitHub and Nextcloud OAuth apps.
-A workspace that configures no OAuth app of its own then uses the instance's, without its credentials being exposed to workspace admins.
+A workspace that configures no OAuth app of its own uses the [instance-level](../../advanced/18_instance_settings/index.mdx) Google, GitHub or Nextcloud OAuth app, when one is set, without its credentials being exposed to workspace admins.
 Connecting through an instance app redirects to `<base_url>/oauth/callback/<resource_type>` (`gworkspace`, `github` or `nextcloud`), the same URI as connecting a [resource](../../integrations/0_integrations_on_windmill.mdx), so register it on the app.
-
-![Instance gworkspace settings](./instance_gworkspace.webp "Instance-level gworkspace settings with shared credentials toggle and redirect URI")
 
 For a workspace Nextcloud OAuth app, you also need to provide the base URL of your Nextcloud instance.
 
@@ -138,7 +135,7 @@ Google integration triggers watch for changes in [Google Drive](https://drive.go
 - A Google Cloud project with the relevant API enabled ([Drive API](https://developers.google.com/drive/api), [Calendar API](https://developers.google.com/calendar/api), or both)
 - [OAuth 2.0](https://console.cloud.google.com/apis/credentials) credentials (client ID and client secret) configured with the appropriate scopes
 
-Neither is needed when the workspace uses the instance's shared Google OAuth app.
+Neither is needed when the workspace uses the instance's Google OAuth app.
 
 ### Configuration
 

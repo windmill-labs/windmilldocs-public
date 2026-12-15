@@ -90,6 +90,9 @@ Without SCIM, a superadmin creates the group and links it to an IdP group.
 
 Login-time group sync is available under [Enterprise Edition](/pricing).
 
+An instance group takes over every workspace group with the same name, except `all`: what is shared with that group goes to the instance group's members instead of the workspace group's.
+Renaming the instance group moves those permissions to the new name, and deleting it hands them back to the workspace group.
+
 ### Instance-level roles
 
 Instance groups can be assigned an **instance-level role** (superadmin or devops). All members of the group automatically receive that role. This is configured in the instance group editor drawer, accessible from the groups page.

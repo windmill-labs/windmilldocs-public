@@ -29,6 +29,9 @@ Isolation removes that reach:
 
 It applies wherever the app is reachable, on the [public URL](../../apps/8_public_apps.mdx) and in-workspace alike.
 
+With Sandbox isolation off, the app still opens isolated for viewers outside its workspace: anonymous visitors, guests and users of other workspaces.
+Workspace members get a prompt before it runs with their Windmill session, unless they deployed its live version themselves, and Continue is remembered in that browser until the next deploy.
+
 We recommend turning it on.
 It also removes the warning viewers get before a public app renders HTML or SVG produced by a runnable.
 

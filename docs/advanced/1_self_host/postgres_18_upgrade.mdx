@@ -77,7 +77,7 @@ grep '^CREATE DATABASE' cluster.sql
 
 ## Replace the cluster
 
-```bash
+```bash fill
 docker compose down
 docker volume ls | grep db_data      # find the one this project owns
 docker volume rm <that_volume>

@@ -85,6 +85,9 @@ If that iteration failed and [Skip failure](#skip-failure) is off, the loop fail
 If set to `true`, the loop will continue to the next item even if the current item failed.
 It does not apply to a loop reaching its [limit](#limit-iterations-and-duration), which still fails the loop.
 
+With Skip failure on, `Limit failed iterations` (`failure_threshold` in [OpenFlow](../openflow/index.mdx)) fails the loop with an error named `FailureThresholdReached` at the iteration that brings the failed iterations to that count.
+The threshold is a number or an expression evaluated when the loop starts.
+
 ## Squash
 
 If set to `true`, all iterations will be run on the same worker.

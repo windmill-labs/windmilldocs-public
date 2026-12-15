@@ -338,7 +338,7 @@ These URLs must be publicly accessible:
 - `<YOUR INSTANCE URL>/api/slack` - for interactive approvals
 :::
 
-```yaml
+```yaml fill
 display_information:
   name: Windmill
   description: windmill.dev slackbot and oauth integration
@@ -644,19 +644,18 @@ Go to [Snowflake](https://app.snowflake.com/) and open a new worksheet.
 
 Edit and run the following query to create an OAuth integration:
 
-```sql
-CREATE OR REPLACE SECURITY INTEGRATION <enter a name for the OAuth integration>
+```sql fill
+CREATE OR REPLACE SECURITY INTEGRATION <OAuth integration name>
 TYPE = OAUTH
 OAUTH_CLIENT = CUSTOM
 OAUTH_CLIENT_TYPE = 'CONFIDENTIAL'
-OAUTH_REDIRECT_URI = 'https://<public url of your Windmill instance>/oauth/callback/snowflake_oauth'
+OAUTH_REDIRECT_URI = '<YOUR INSTANCE URL>/oauth/callback/snowflake_oauth'
 OAUTH_USE_SECONDARY_ROLES = IMPLICIT
 ENABLED = TRUE
-COMMENT = '<enter a description of your security integration>'
+COMMENT = '<description of the security integration>'
 ```
 Retrieve the **client_id** and **client_secret** from the following query:
-```sql
--- NOTE: replace <OAuth integration name> with the name of the OAuth integration you created above.
+```sql fill
 WITH oauth_data AS (
   SELECT PARSE_JSON(SYSTEM$SHOW_OAUTH_CLIENT_SECRETS('<OAuth integration name>')) AS oauth_json
 )

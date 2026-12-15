@@ -214,6 +214,14 @@ An approver who denies from the approval page, or from a flow's approval panel o
 When calling the cancel URL directly, send it as `reason` in the JSON body, for example `{"reason": "Budget exceeded"}`.
 The reason is included in the step's error and, on [Enterprise Edition](/pricing), recorded in the [audit log](../core_concepts/14_audit_logs/index.mdx).
 
+### List on approvers' home
+
+With `List on approvers' home` on, a run waiting on this step is listed under "Awaiting your approval" on the Home page of each user who can approve it and has not yet: admins, owners of the flow's path or folder, and the members of the step's [required group](#require-approvers-to-be-members-of-a-group).
+Without a required group, every workspace member who can read the run gets it too.
+
+In the flow's [OpenFlow](../openflow/index.mdx) definition, it is the step's `suspend.show_on_home`.
+Approvals in [workflows as code](../core_concepts/31_workflows_as_code/index.mdx) are not listed.
+
 ### Continue on disapproval/timeout
 
 If set, instead of failing the flow and bubbling up the error, continue to the next step which would allow to put a [branchone](./13_flow_branches.md) right after to handle both cases separately. If any disapproval/timeout event is received, the resume payload will be similar to every error result in Windmill, an object containing an `error` field which you can use to distinguish between approvals and disapproval/timeouts.
@@ -602,6 +610,9 @@ You can also dynamically set the group by connecting it to another node's output
 ![Approval group dynamic](../assets/flows/approval-group-dynamic.webp 'Approval group dynamic')
 
 ### Get the users who approved the flow
+
+The run page lists the run's approval steps, including those in subflows, branches and loops, with who approved each one and when.
+To use the approvers in the flow itself, read the inputs below.
 
 The input `approvers` is an array of strings, one per resume event.
 Each entry is the `approver` passed to `getResumeUrls(approver)` when the flow was resumed through the `resume` or `cancel` URL it returned.

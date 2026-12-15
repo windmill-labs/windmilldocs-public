@@ -184,14 +184,14 @@ role "windmill_admin" does not exist
 
 Run the init script with a **privileged role** that is allowed to create roles (your provider's admin role — e.g. `_rdb_superadmin` on Scaleway, the master/`postgres` user on RDS, GCP and Azure):
 
-```bash
+```bash fill
 curl https://raw.githubusercontent.com/windmill-labs/windmill/main/init-db-as-superuser.sql -o init-db-as-superuser.sql
-psql <PRIVILEGED_DATABASE_URL> -f init-db-as-superuser.sql
+psql "<PRIVILEGED_DATABASE_URL>" -f init-db-as-superuser.sql
 ```
 
 Make sure that the user used in the DATABASE_URL passed to Windmill has the role `windmill_admin` and `windmill_user`:
 
-```sql
+```sql fill
 GRANT windmill_admin TO <user used in database_url>;
 GRANT windmill_user TO <user used in database_url>;
 ```
@@ -327,7 +327,7 @@ You may need to adapt this depending on if you have Traefik running or on your c
 
 It follows the default [docker-compose.yml][windmill-docker-compose], with Traefik in place of Caddy: `/ws/*`, `/ws_mp/*` and `/ws_debug/*` go to `windmill_extra`, everything else to `windmill_server`. For [email triggers](../../triggers/1_email_triggers/index.mdx), uncomment the `tcp` labels and add an `smtp` entrypoint on port 25 to your Traefik static configuration.
 
-```yaml
+```yaml fill="Domain=windmill.yourdomain.com, Certificate resolver=letsencryptresolver" secret="POSTGRES_PASSWORD=changeme"
 x-logging: &default-logging
   driver: 'json-file'
   options:
@@ -506,6 +506,13 @@ networks:
     external: true
 ```
 
+In the `.env` file, set the same database password in `DATABASE_URL`.
+Postgres reads `POSTGRES_PASSWORD` only when it creates its volume: on an existing one, keep your current password in both.
+
+```env secret="POSTGRES_PASSWORD=changeme"
+DATABASE_URL=postgres://postgres:changeme@db/windmill?sslmode=disable
+```
+
 </details>
 
 ### Deployment
@@ -597,7 +604,7 @@ Each database is dumped from its own snapshot, so a datatable or fork database c
 
 To run it daily at 03:00 from cron (cron needs `%` escaped):
 
-```
+```text fill="Windmill directory=/path/to/windmill, Backup directory=/backups"
 0 3 * * * cd /path/to/windmill && (umask 077; docker compose exec -T db pg_dumpall -U postgres > /backups/windmill-$(date +\%F).sql)
 ```
 
@@ -680,9 +687,9 @@ CREATE DATABASE windmill OWNER nonsuperuser
 As a superuser, create the windmill_user and windmill_admin roles with the
 proper privileges, using:
 
-```bash
+```bash fill
 curl https://raw.githubusercontent.com/windmill-labs/windmill/main/init-db-as-superuser.sql -o init-db-as-superuser.sql
-psql <DATABASE_URL> -f init-db-as-superuser.sql
+psql "<DATABASE_URL>" -f init-db-as-superuser.sql
 ```
 
 where `init-db-as-superuser.sql` is
@@ -806,7 +813,7 @@ Set REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt & SSL_CERT_FILE with t
 
 ### Configure Java's Trust:
 
-```
+```text fill="Alias=your.corp.com, Certificate=path/to/cert.crt, Trust store directory=path/to/created/dir/with/certs"
 keytool -import -alias "your.corp.com" -file path/to/cert.crt -keystore path/to/created/dir/with/certs/truststore.jks -storepass '12345678' -noprompt
 ```
 
