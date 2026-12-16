@@ -28,7 +28,7 @@ The rest of this page covers the other direction, where an external client drive
 
 The server at `/api/mcp` works in one of two ways, chosen with the [access](#access-levels) at sign-in, on the token, or by the admin for [your own identity provider](#sign-in-with-your-own-identity-provider):
 
-- As an [AI session](../69_ai_sessions/index.mdx) (Build and run, Read and run, Read only): the client gets Windmill's own tools to explore the workspace, write [scripts](../../script_editor/index.mdx), [flows](../../flows/1_flow_editor.mdx) and [full-code apps](../../full_code_apps/index.mdx) as your [drafts](../0_draft_and_deploy/index.mdx), test-run, diff and deploy them, run what is deployed and read its [runs](../20_jobs/index.mdx).
+- As an [AI session](../69_ai_sessions/index.mdx) (Everything your role allows, Read and run, Read only): the client gets Windmill's own tools to explore the workspace, write [scripts](../../script_editor/index.mdx), [flows](../../flows/1_flow_editor.mdx) and [full-code apps](../../full_code_apps/index.mdx) as your [drafts](../0_draft_and_deploy/index.mdx), test-run, diff and deploy them, run what is deployed and read its [runs](../20_jobs/index.mdx).
 - As your scripts and flows (Scripts and flows as tools): each selected script or flow is one typed tool, and the client gets nothing else.
 
 Pick an AI session to build and operate the workspace from your AI client, and scripts and flows as tools to share a few automations with an agent.
@@ -41,7 +41,7 @@ The easiest way to connect Windmill to Claude is through the [Claude Connectors 
 
 1. Go to the [Connectors Directory](https://claude.com/connectors) and search for Windmill
 2. Click Connect and log in to your Windmill account
-3. Choose the workspaces and the access to give Claude
+3. Click Approve, after changing the workspaces and the access if needed
 4. Start working in your workspace from Claude
 
 ### As a custom connector {#as-a-custom-integration}
@@ -58,7 +58,7 @@ https://app.windmill.dev/api/mcp
 
 For self-hosted instances, replace the URL with your own instance base URL (e.g. `https://windmill.example.com/api/mcp`), or with its [API base url](../../advanced/18_instance_settings/index.mdx#api-base-url) when one is set for the MCP server.
 
-4. When redirected to Windmill, choose the workspaces and the access to give Claude
+4. When redirected to Windmill, change the workspaces and the access to give Claude if needed
 5. Click Approve to complete the connection
 
 If your instance signs MCP clients in through [your own identity provider](#sign-in-with-your-own-identity-provider), steps 4 and 5 happen at your provider, and the admin's settings decide the workspace and access.
@@ -71,7 +71,7 @@ On Windmill Cloud, connect from the ChatGPT app directory:
 
 1. In ChatGPT, open Apps and search for Windmill
 2. Click Connect and log in to your Windmill account
-3. Choose the workspaces and the [access](#access-levels) to give ChatGPT
+3. Change the workspaces and the [access](#access-levels) to give ChatGPT if needed
 4. Click Approve, then ask ChatGPT about your scripts, flows, apps and runs
 
 ### Self-hosted instances
@@ -87,7 +87,7 @@ https://windmill.example.com/api/mcp
 ```
 
 3. Choose OAuth as the authentication
-4. When redirected to Windmill, log in, choose the workspaces and the access to give ChatGPT, and click Approve
+4. When redirected to Windmill, log in and click Approve, after changing the workspaces and the access if needed
 
 If your instance signs MCP clients in through [your own identity provider](#sign-in-with-your-own-identity-provider), step 4 happens at your provider, and the admin's settings decide the workspace and access.
 
@@ -119,7 +119,8 @@ Windmill's MCP server has one URL:
 (e.g. `https://app.windmill.dev/api/mcp` for Windmill Cloud, or your own instance URL for self-hosted)
 
 Add it to your client as a remote MCP server.
-The client opens a Windmill page where you sign in, choose the [workspaces](#multi-workspace-tokens) it may work in and its [access](#access-levels), then approve.
+The client opens a Windmill page where you sign in and approve.
+It gets all your [workspaces](#multi-workspace-tokens) and the highest [access](#access-levels) your role allows, unless you pick workspaces or click the pen next to the access to limit it.
 With [your own identity provider](#sign-in-with-your-own-identity-provider) set up, a new client signs you in there instead.
 
 The URL is also shown, ready to copy, in the "Build and run from your AI client" section of your account settings and in the MCP tab of the home page's connect drawer.
@@ -130,22 +131,22 @@ The access decides which tools the client gets:
 
 | Access | What the client gets |
 |--------|----------------------|
-| Build and run (default) | The whole toolset: explore, write drafts, test-run, diff, deploy, run deployed scripts, flows and AI agents, and read runs |
+| Everything your role allows (default) | The whole toolset: explore, write drafts, test-run, diff, deploy, run deployed scripts, flows and AI agents, and read runs |
 | Read and run | The read tools, plus running deployed scripts, flows and AI agents |
 | Read only | The read tools. Nothing is run or changed |
 | Scripts and flows as tools | Each selected script or flow as its own typed tool, and nothing else |
 
-The tools of each level are listed under "Tools the client gets" when you choose it.
-When creating a token through the API, Build and run is the scope `mcp:all`, Read and run `mcp:all mcp:read_run`, and Read only `mcp:all mcp:read_only`.
+Show tools, next to the access, lists the tools the client gets.
+When creating a token through the API, Everything your role allows is the scope `mcp:all`, Read and run `mcp:all mcp:read_run`, and Read only `mcp:all mcp:read_only`.
 Scripts and flows as tools is `mcp:runnables_as_tools` plus the selection: `mcp:favorites`, or `mcp:scripts:<paths>` and `mcp:flows:<paths>`, comma-separated, where a folder is `f/<folder>/*` and everything is `*`.
 `mcp:hub:<integrations>` adds the [Hub](https://hub.windmill.dev) scripts of those integrations.
 
 Every tool call acts as you, so your [permissions](../16_roles_and_permissions/index.mdx) apply: a tool you cannot use, such as changing [workspace settings](../44_workspace_settings/index.mdx) when you are not an admin, is listed but refused.
 Your [workspace role](../16_roles_and_permissions/index.mdx#mcp-access) can also cap the access, whatever the token grants.
-The guidance the client receives follows your access and, with Build and run, your role in the workspace and whether its [protection rulesets](../56_protection_rulesets/index.mdx) let you deploy, so it does not plan work Windmill would refuse.
+The guidance the client receives follows your access and, with Everything your role allows, your role in the workspace and whether its [protection rulesets](../56_protection_rulesets/index.mdx) let you deploy, so it does not plan work Windmill would refuse.
 With Read and run, the client changes nothing itself, but the scripts and flows it runs can.
 
-In a workspace with a [Disable direct deployment](../56_protection_rulesets/index.mdx#disable-direct-deployment) rule, Build and run works as Read and run for everyone, admins included: that workspace takes its changes from a [dev workspace](../../advanced/26_dev_workspaces/index.mdx) or a fork.
+In a workspace with a [Disable direct deployment](../56_protection_rulesets/index.mdx#disable-direct-deployment) rule, Everything your role allows works as Read and run for everyone, admins included: that workspace takes its changes from a [dev workspace](../../advanced/26_dev_workspaces/index.mdx) or a fork.
 
 With "Scripts and flows as tools", the client cannot explore the workspace, read runs, build, or run anything outside the selection.
 It needs a single workspace.
@@ -179,7 +180,7 @@ On a client without fullscreen, the card links to the page in Windmill.
 The deploy review and Cancel run are the only actions a card takes.
 To deploy, open the deploy review in fullscreen, check the drafts to deploy and click Deploy.
 If a draft was edited after the card was shown, it is not deployed and the card shows its new diff.
-The deploy review and the Cancel run button need [Build and run](#access-levels) access.
+The deploy review and the Cancel run button need [Everything your role allows](#access-levels) access.
 
 ### Generate your MCP token and URL
 
@@ -203,13 +204,13 @@ A token's access can be changed later from the token list.
 
 ### Workspaces {#multi-workspace-tokens}
 
-When signing in or creating a token, pick the workspaces the client may work in: one, several, or all of yours, including ones you join later, or, with [superadmin rights](#superadmin-rights), all workspaces of the instance, including ones created later.
+When signing in or creating a token, the client gets all your workspaces, including ones you join later, unless you pick one or several of them instead, or, with [superadmin rights](#superadmin-rights), all workspaces of the instance, including ones created later.
 Every AI session tool takes a `workspace_id` naming the workspace it acts in, and `list_workspaces` lists the ones the client may use.
 Requests to any other workspace are refused.
 
 ### Superadmin rights
 
-A [superadmin](../16_roles_and_permissions/index.mdx#superadmin) can give an MCP token their superadmin rights with the Superadmin rights toggle under Access, wherever you create an MCP token: account settings, the home page's connect drawer, or the [OAuth](#connect-with-oauth) consent page.
+A [superadmin](../16_roles_and_permissions/index.mdx#superadmin) can give an MCP token their superadmin rights with the Superadmin rights toggle, wherever you create an MCP token: account settings, the home page's connect drawer, or the [OAuth](#connect-with-oauth) consent page.
 The token then reaches every workspace of the instance, including ones created later, as admin, within its [access](#access-levels); without it, only the workspaces you are a member of.
 Through the API, it is the `super_admin` field of `POST /api/users/tokens/create`, which a scoped token cannot set.
 The rights end when you stop being a superadmin.
@@ -311,7 +312,7 @@ The other access levels have a fixed tool list, so they receive no notifications
 
 ## Example: Building and deploying a script
 
-Once your MCP server is connected with Build and run, in Claude you could type:
+Once your MCP server is connected with Everything your role allows, in Claude you could type:
 
 > "Write a script that sends a welcome email to a new user, test it with user@example.com, and deploy it to f/onboarding/send_welcome_email"
 <br/>
@@ -322,7 +323,7 @@ Claude will read the guidance for writing scripts, write the script as your draf
 
 A question such as "Which of our open GitHub issues have had no reply in a week?" can be answered with code run as a preview.
 Claude first looks for a script in the workspace that does this; otherwise it writes one, runs it as a preview job with your [resources](../3_resources_and_types/index.mdx), answers from the result, and offers to save the script as your draft.
-Running code that is not deployed needs [Build and run](#access-levels) access.
+Running code that is not deployed needs [Everything your role allows](#access-levels) access.
 
 ## Example: Running a flow and checking its status
 
