@@ -161,6 +161,14 @@ A "Forgot password?" link appears below the password field on the login page. Th
 
 Password reset is only available for users with `password` login type (not SSO users) and requires SMTP to be configured on the instance.
 
+## Two-factor authentication
+
+Users who log in with an email and password can require a code from an authenticator app, from "Two-factor authentication" in their user settings.
+SSO and SAML logins leave the second factor to the identity provider.
+On Community Edition, one user of the instance can turn it on; [Enterprise Edition](/pricing) has no limit.
+
+A superadmin can remove it for a user who lost their authenticator and recovery codes, with "Remove two-factor" on that user in [global users](../../advanced/18_instance_settings/index.mdx#global-users).
+
 ## Login domain normalization
 
 The `LOGIN_DOMAIN` environment variable can be set on the server to normalize emails during external login. When set, if an external login provides a username without an `@` domain, Windmill automatically appends `@{LOGIN_DOMAIN}` to form a complete email address. All emails are also lowercased for consistency.

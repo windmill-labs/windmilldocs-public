@@ -143,6 +143,13 @@ A role without Write code can still use approved [Hub](https://hub.windmill.dev/
 Its "Hub scripts" setting picks the integrations, at Read (only scripts the Hub marks read-only) or Write.
 Withdrawing an integration does not stop what already uses its scripts.
 
+#### MCP access
+
+The Access row of a role's MCP section caps what [MCP](../51_mcp/index.mdx) clients may do for its members, admins included, whatever their token grants and whenever it was created.
+It never widens a token and does not affect the [AI chat](../22_ai_generation/index.mdx) in Windmill.
+Specific scripts and flows as tools is offered only on a workspace's roles, since the paths are the workspace's.
+It can be set wherever a role's capabilities can, on the same editions, and does not change the role's [seat](#roles-and-seats).
+
 #### Define the instance roles
 
 From [instance settings](../../advanced/18_instance_settings/index.mdx#workspace-roles) > Workspace roles, a superadmin can replace the two default roles with any list of roles, as long as one remains.

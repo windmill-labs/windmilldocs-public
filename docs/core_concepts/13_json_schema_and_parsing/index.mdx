@@ -51,7 +51,7 @@ The property names need to match the arguments declared by the main function, in
 - Arguments can specify a type `integer`, `number`, `string`, `boolean`, `object`, `array` or `any`. The user's input will be validated against that type.
 - One can further constraint the type by having the string following a RegEx or pattern, or the object to be of a specific [Resource Type](../3_resources_and_types/index.mdx).
 - Arguments can be made mandatory by adding them to the `required` list. In that case, the generated UI will check that user input provides required arguments.
-- Each argument can have a description and default fields, that will appear in the generated UI.
+- Each argument can have a description and default fields, that will appear in the generated UI. In TypeScript and Python, descriptions can also come from [JSDoc or docstring comments](../../script_editor/customize_ui.mdx#descriptions-from-code).
 - Some types have advanced settings.
 
 ### Script parameters to JSON Schema

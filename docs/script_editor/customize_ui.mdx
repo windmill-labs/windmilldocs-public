@@ -25,7 +25,7 @@ Each argument has the following settings:
 
 - **Name**: the name of the argument (defined in the main Function).
 - **Type**: the type of the argument (defined in the main Function): Integer, Number, String, Boolean, Array, Object, or Any.
-- **Description**: the description of the argument.
+- **Description**: the description of the argument. It can also come [from code](#descriptions-from-code).
 - **Custom Title**: will be displayed in the UI instead of the field name.
 - **Placeholder**: will be displayed in the input field when the field is empty. If not set, the default value (directly set from the script code) will be used. The placeholder is disabled depending on the field type, format, etc.
 - **Field settings**: advanced settings depending on the type of the field.
@@ -42,6 +42,31 @@ Below is the list of advanced settings for each type of field:
 | Object   | Object properties, or a Template (path to a [`json_schema` resource](../core_concepts/3_resources_and_types/index.mdx#json-schema-resources)) that contains a JSON schema with the properties.                                                                                                                                                                 |
 | Array    | - Items are strings &#124; Items are strings from an enum &#124; Items are objects (JSON) &#124; Items are numbers &#124; Items are bytes                                                                                                                                                    |
 | Any      | No advanced configuration for this type.                                                                                                                                                                                                                                                     |
+
+## Descriptions from code
+
+In TypeScript (Bun, Deno and native) and Python scripts, you can write argument descriptions in the code: JSDoc `@param` lines on the `main` function, or an `Args:` section in its docstring.
+
+```ts
+/**
+ * @param name Who to greet
+ * @param {number} times - How many times to greet
+ */
+export async function main(name: string, times = 1) {}
+```
+
+```python
+def main(city: str, days: int = 3):
+    """
+    Args:
+        city: City to get the forecast for
+        days (int): Number of days to forecast
+    """
+```
+
+A description from code only fills an argument whose description is empty, so a description typed in the Generated UI settings is kept.
+In the editor, a description that came from the comment follows it as you edit the comment.
+[`wmill generate-metadata`](../advanced/3_cli/generate-metadata.md) and a script deployed without a schema only fill empty descriptions: clear a description to pick up new comment text there.
 
 <div className="grid grid-cols-2 gap-6 mb-4">
 	<DocCard
