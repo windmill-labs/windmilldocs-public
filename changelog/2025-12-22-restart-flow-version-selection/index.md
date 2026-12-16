@@ -10,5 +10,5 @@ features:
     'Previous steps with matching step IDs are reused from the original run'
   ]
 image: ./restart_flow_2.png
-docs: /docs/core_concepts/instant_preview#restart-from-step-iteration-or-branch
+docs: /docs/flows/test_flows#restart-from-step-iteration-or-branch
 ---

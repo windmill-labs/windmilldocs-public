@@ -94,8 +94,12 @@ As for `Test flow`, you will get the same components (Flow inputs, status, input
 
 ### Restart from step, iteration or branch
 
-Restart a flow at any given top level step. For-loop and branch-all can be restarted at a specific iteration/branch.
-In the flow preview page, just select a top level node and a "Re-start from X" button will appear at the top, next to "Test flow".
+Restart a flow from a top-level step.
+A sequential for-loop or branch-all can be restarted at a specific iteration or branch.
+In the flow preview page, select a top-level step and a "Re-start from X" button will appear at the top, next to "Test flow".
+
+For a top-level parallel [for-loop](./12_flow_loops.md) or [branch-all](./13_flow_branches.md#branch-all), selecting the step or any step inside it lets you rerun all its iterations (branches) or only the failed ones, keeping the results of the others, and optionally resume each failed one at the step where it failed.
+A for-loop rerun this way runs each failed iteration on the item it originally ran on, even if the iterator would now return different items.
 
 To see how it works, see our [dedicated blog post](/blog/launch-week-1/restartable-flows).
 
@@ -111,7 +115,10 @@ To see how it works, see our [dedicated blog post](/blog/launch-week-1/restartab
 
 <br />
 
-Under [Cloud plans & Self-Hosted Enterprise Edition](/pricing), this feature is also available for [deployed](../core_concepts/0_draft_and_deploy/index.mdx) flows.
+Under [Cloud plans & Self-Hosted Enterprise Edition](/pricing), this feature is also available for [deployed](../core_concepts/0_draft_and_deploy/index.mdx) flows, from the run page.
+When restarting a deployed flow, you can select a different flow version, and previous steps with matching step IDs will be reused from the original run.
+From the run page, you can also restart from a step nested in a [branch one](./13_flow_branches.md#branch-one), a sequential for-loop or a subflow, and rerun the iterations of a parallel for-loop or branch-all nested in one of them.
+Through the API and the CLI, the rerun options are the `failed_only` and `from_failed_step` restart parameters (`wmill job restart <job_id> --step <step_id> --failed-only --from-failed-step`).
 
 ![Restart deployed flow](../core_concepts/23_instant_preview/restart_flow_2.webp 'Restart deployed flow')
 
