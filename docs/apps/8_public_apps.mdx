@@ -16,7 +16,7 @@ A "Public" app is an app that can be seen and used by users outside this scope (
 
 When deployed, an app automatically has a secret public URL.
 
-Who the URL lets in is set from the Access control in the Deploy menu of the app editor:
+Who the URL lets in is set under "Who can open the app", in the Share dialog next to Deploy in the app editor or in the app's Settings:
 
 - Members: workspace members with [read access](../core_concepts/16_roles_and_permissions/index.mdx) on the app. This is the default, and a visitor who is not one is asked to log in.
 - Guests: the above, plus anyone with no Windmill account whom your identity provider authenticates or a [guest JWT](./13_guest_apps/index.mdx#guest-jwt-for-embedded-apps) names. They join no workspace and take no seat, and are not available on the multi-tenant [Windmill Cloud](/pricing). See [guest apps](./13_guest_apps/index.mdx).

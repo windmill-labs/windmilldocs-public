@@ -22,9 +22,9 @@ Both resolve to the same identity, under the same app mode and the same allowanc
 
 ## Opening an app to guests
 
-In the app editor, the Deploy menu has an Access control with three options:
+In the app editor, "Who can open the app" in the Share dialog next to Deploy has three options:
 
-![App access modes](./app_access_modes.webp "Members, Guests and Public in the app editor's Deploy menu")
+![App access modes](./app_access_modes.webp "Members, Guests and Public in the app's Share dialog")
 
 | Access | Execution mode | Who can open the app |
 | --- | --- | --- |
@@ -150,7 +150,7 @@ Embedding it is a plain iframe on that URL:
 <iframe src="https://windmill.example.com/public/my_workspace/<secret>/guest.<jwt>" title="Windmill app" width="100%" height="600"></iframe>
 ```
 
-The Deploy menu of an app set to Guests generates that snippet for you, pre-filled with the app's workspace and path.
+The Share dialog of an app set to Guests generates that snippet for you, pre-filled with the app's workspace and path.
 
 To call the API directly rather than open the app, pass the token as a bearer prefixed with `jwt_guest_`:
 
@@ -204,7 +204,7 @@ What they count against instead is a single instance-wide allowance:
 - past that, an instance without one admits no new guest email until the count drops back under 100. A guest already seen in the window is always let back in, so the cap only ever turns away someone new.
 
 The allowance is read from the instance's license, not from a workspace's plan, and one email is one guest however many workspaces they opened.
-The current count is shown in three places: under the Access control in the app editor, on the Guests card in workspace settings, and on the Guests tab in instance settings.
+The current count is shown in three places: under "Who can open the app" in the app's Share dialog, on the Guests card in workspace settings, and on the Guests tab in instance settings.
 
 Guest records are kept for 60 days, whichever entry they came in through, longer than the 30-day window they feed.
 They are not attributed to a single workspace and so do not appear in a workspace's billable seats.

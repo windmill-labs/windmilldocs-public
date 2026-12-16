@@ -189,10 +189,10 @@ Apps are automatically [saved as drafts](../core_concepts/0_draft_and_deploy/ind
 
 Windmill apps are custom-made user interfaces meant to interact with scripts and flows.
 
-The Access control in the deploy menu decides who can open a deployed app:
+"Who can open the app", in the Share dialog next to Deploy, decides who can open a deployed app:
 
 - **Members**: The app can be accessed & triggered by anyone who has [read access](../core_concepts/16_roles_and_permissions/index.mdx) to the app. This is the default.
 - **Guests**: The above, plus anyone with no Windmill account whom your identity provider authenticates or a [guest JWT](./13_guest_apps/index.mdx#guest-jwt-for-embedded-apps) names. See [guest apps](./13_guest_apps/index.mdx).
 - **Public**: The app can be accessed as a standalone app by anyone who has the secret URL, with no login. See [public apps](./8_public_apps.mdx).
 
-The same panel also holds [sandbox isolation](../full_code_apps/8_sandbox_isolation/index.mdx), which confines the app's browser-side code so it cannot reach the viewer's Windmill session.
+The app's Settings drawer holds [sandbox isolation](../full_code_apps/8_sandbox_isolation/index.mdx), which confines the app's browser-side code so it cannot reach the viewer's Windmill session.
