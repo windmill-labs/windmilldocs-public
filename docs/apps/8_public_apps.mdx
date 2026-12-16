@@ -21,7 +21,7 @@ Who the URL lets in is set under "Who can open the app", in the Share dialog nex
 - Members: workspace members with [read access](../core_concepts/16_roles_and_permissions/index.mdx) on the app. This is the default, and a visitor who is not one is asked to log in.
 - Guests: the above, plus anyone with no Windmill account whom your identity provider authenticates or a [guest JWT](./13_guest_apps/index.mdx#guest-jwt-for-embedded-apps) names. They join no workspace and take no seat, and are not available on the multi-tenant [Windmill Cloud](/pricing). See [guest apps](./13_guest_apps/index.mdx).
 - Public: anyone holding the secret URL, with no login at all.
-  On [Windmill Cloud](/pricing), publishing or updating a public app needs a paid plan.
+  On [Windmill Cloud](/pricing), publishing or updating a public app needs a paid plan, and these apps are served from `https://wmill.app` instead of `app.windmill.dev`.
 
 Widening an app to Guests or to Public can be reserved to workspace admins and bypass users with a [protection ruleset](../core_concepts/56_protection_rulesets/index.mdx).
 
@@ -61,6 +61,6 @@ Executions started by a [guest](./13_guest_apps/index.mdx) count against the sam
 
 [Cloud and enterprise](/pricing) users can also customize the public URL of their app. The app will be available at `https://mywindmill.com/a/<custom-path>`.
 
-On cloud only, the custom path is prefixed by the workspace name.
+On cloud only, the custom path is prefixed by the workspace name, and an app set to Public lives at `https://wmill.app/a/<workspace>/<custom-path>`, while other apps are at `https://app.windmill.dev/a/<workspace>/<custom-path>`.
 
 ![App custom URL](../assets/apps/5_public_apps/app_custom_url.webp "App custom URL")
