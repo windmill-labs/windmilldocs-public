@@ -12,7 +12,8 @@ It applies to both [low-code apps](../../apps/0_app_editor/index.mdx) and [full-
 This happens in the viewer's browser, and is unrelated to the [process isolation](../../advanced/27_security_isolation/index.mdx) that sandboxes job execution on a worker.
 
 It is set from the app editor's Deploy panel, under Sandbox isolation, or in a [CLI-tracked app file](../../advanced/3_cli/app.md#app-sandbox-isolation-and-frontend-api-access).
-It is on by default for new apps, and is [being made the norm in stages](#rollout).
+New apps always run isolated and cannot turn it off.
+Only an app that was not sandboxed when this became the rule keeps the toggle, to turn isolation on or back off.
 
 ![Sandbox isolation setting](./sandbox_toggle.webp 'Sandbox isolation setting')
 
@@ -43,7 +44,7 @@ The two are configured independently.
 Isolation is becoming the default in three stages:
 
 1. Previously: optional and off by default.
-2. Now: on by default for newly created apps. Existing apps keep whatever they are set to.
+2. Now: always on for new apps. Apps that were not sandboxed before keep their setting and can still change it.
 3. January 2027: viewers see a warning when they load an app that is not sandboxed.
 
 That date is an intention, not a commitment.
@@ -62,7 +63,7 @@ Windmill shims them so apps that use them keep working, but they are not the bro
 - `document.cookie` is an in-memory jar, not the Windmill session cookie.
 
 Anything that needs a real origin does not work: IndexedDB, third-party authentication SDKs, and OAuth redirects that return to a named origin.
-Turn isolation off for apps that depend on those.
+Only an app that keeps the toggle can turn isolation off for them.
 
 After turning it on, open the app from its public URL and confirm it still behaves as expected.
 

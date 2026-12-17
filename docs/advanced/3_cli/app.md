@@ -65,7 +65,8 @@ frontend_api: [jobs:run, users:read]
 The scopes are `jobs:run`, `jobs:read`, `users:read`, `resources:read`, `variables:read`, `flow_conversations:read` and `flow_conversations:write`, and `frontend_api` requires `sandbox: true`.
 
 With a `sandbox` key, the file wins on push: `sandbox: false` turns isolation off, and a missing `frontend_api` means no scopes.
-Without one, an existing app keeps the isolation and scopes it is deployed with, so deleting `sandbox: true` does not unsandbox an app.
+The push refuses `sandbox: false` for any app except one that [keeps the toggle](../../full_code_apps/8_sandbox_isolation/index.mdx).
+Without the key, a new app runs isolated, and an existing app keeps the isolation and scopes it is deployed with, so deleting `sandbox: true` does not unsandbox an app.
 A pull writes both keys when they are on.
 
 ## Full-code app commands
