@@ -20,7 +20,9 @@ The step runs on one of four decision models:
 
 - [TypeSafe's Jev](https://docs.typesafe.ai/introduction), with a `typesafe` [resource](../core_concepts/3_resources_and_types/index.mdx) holding your TypeSafe API key. The model defaults to `jev-latest`; pin a version such as `jev-1.13.0` to keep a flow tuned against its probabilities.
 - Cloudflare's Jev-compatible [Clef](https://developers.cloudflare.com/workers-ai/models/clef-flash/) on Workers AI, with a `cloudflare` resource holding a token and account ID. The model is `clef` (the default) or `clef-flash` for faster answers. A `base_url` on the resource replaces the Workers AI URL, for example to go through an AI Gateway.
-- OpenAI's [Decisions API](https://developers.openai.com/api/docs/guides/decisions), with the same `openai` resource as [AI agent](../core_concepts/54_ai_agents/index.mdx) steps. The model is `gpt-6-luna`. Azure OpenAI resources are not supported.
+- OpenAI's [Decisions API](https://developers.openai.com/api/docs/guides/decisions). The model is `gpt-6-luna`.
+  The step can use an `openai` resource, or run on [workspace models](../core_concepts/54_ai_agents/index.mdx#workspace-models-or-ai-resource) when the AI settings enable `gpt-6-luna`.
+  Azure OpenAI resources are not supported.
 - Gemini's Decisions API, with a `googleai` resource. The model is `gemini-decision-1` (the default). A resource on the Vertex AI platform fails the step: use one on the standard Gemini API.
 
 TypeSafe and Cloudflare only answer decisions: an AI agent step refuses them.

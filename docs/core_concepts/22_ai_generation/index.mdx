@@ -539,7 +539,8 @@ Overrides are stored in the `context_window_per_model` field of the AI config, k
 
 ### Model output limits
 
-The "Model output limits" card of the Windmill AI settings caps the number of tokens the chat asks each model to generate in a response, between 1 and 2,000,000.
+The "Model output limits" card of the Windmill AI settings caps how many tokens each model can generate in a response.
+The caps apply to the AI chat, as well as to [AI agent](../54_ai_agents/index.mdx#workspace-models-or-ai-resource) steps and [scripts](#workspace-models-in-scripts) running on workspace models.
 It is stored in the `max_tokens_per_model` field of the AI config, keyed `provider:model` like [context windows](#model-context-windows).
 
 ## Instance-level AI settings
@@ -563,6 +564,20 @@ Workspace [admins](../16_roles_and_permissions/index.mdx#admin) can hide the Win
 [AI sessions](../69_ai_sessions/index.mdx), the AI chat, code generation and completion, "AI Fix" and the other AI buttons then disappear for every member.
 
 [AI agent](../54_ai_agents/index.mdx) steps and the [AI sandbox](../68_ai_sandbox/index.mdx) keep working: the toggle only hides the assistant in the UI, it does not restrict API access to the configured providers.
+
+## Workspace models in flows, agents and scripts
+
+[AI agent](../54_ai_agents/index.mdx#workspace-models-or-ai-resource) steps, [AI decision](../../flows/27_ai_decision.mdx) steps, saved agents, [eval](../70_ai_agent_evals/index.mdx) judges and [scripts](#workspace-models-in-scripts) can run on the models enabled in the AI settings.
+Workspace admins can turn this off in the "Workspace models in flows, agents and scripts" card of the Windmill AI settings.
+
+The [instance AI settings](#instance-level-ai-settings) have the same card, which applies to the workspaces using the instance's providers.
+
+### Workspace models in scripts
+
+Scripts get the connection options for the provider's own library from the [TypeScript](../../advanced/2_clients/ts_client.mdx#call-a-model-through-the-workspace-ai-settings) or [Python](../../advanced/2_clients/python_client.md#call-a-model-through-the-workspace-ai-settings) client.
+Calls go through Windmill with the job's token, so the provider key never reaches the job.
+Only models enabled in the AI settings are served.
+Google AI (Gemini) and AWS Bedrock are not served: use an AI resource for them.
 
 ## AI usage and cost
 

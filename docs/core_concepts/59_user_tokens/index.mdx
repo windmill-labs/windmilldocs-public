@@ -173,7 +173,14 @@ In `script.yaml`, `flow.yaml` or a flow step, this is the `job_token_scopes` key
 Jobs created by a restricted job (flow steps, AI agent tools, [workflow as code](../31_workflows_as_code/index.mdx) children, and jobs it starts through the API) keep only the scopes both it and their own setting allow, so a step setting can only narrow its flow's.
 Schedules, triggers and error handlers apply only the target's own setting.
 
-Everything the job fetches through Windmill needs a scope: `variables:read` and `resources:read` for `$var:`/`$res:` inputs and an AI agent's provider resource, `scripts:read` for relative imports, `resources:write` for script state, `job_helpers:read`/`write` for [object storage](../38_object_storage_in_windmill/index.mdx).
+Everything the job fetches through Windmill needs a scope:
+
+- `variables:read` and `resources:read` for `$var:`/`$res:` inputs and an AI agent's provider resource
+- `ai:write` for AI agent and AI decision steps on [workspace models](../54_ai_agents/index.mdx#workspace-models-or-ai-resource), and for scripts using [the AI settings connection](../22_ai_generation/index.mdx#workspace-models-in-scripts)
+- `scripts:read` for relative imports
+- `resources:write` for script state
+- `job_helpers:read`/`write` for [object storage](../38_object_storage_in_windmill/index.mdx)
+
 `mcp:` scopes are refused.
 
 :::warning

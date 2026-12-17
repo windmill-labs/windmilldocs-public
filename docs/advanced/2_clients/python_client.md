@@ -59,6 +59,7 @@ The client provides both module-level convenience functions and a `Windmill` cla
 - `get_result(job_id)` - Get the result of a completed job
 - `cancel_job(job_id, reason=None)` - Cancel a queued or running job
 - `worker_is_draining(job_id=None)` - Whether the worker running the job is [shutting down](../../core_concepts/20_jobs/index.mdx#detect-a-worker-shutdown-from-a-job)
+- `get_ai_settings_connection(provider)` - Keyword arguments for the `openai` or `anthropic` client to [call the models of the workspace AI settings](#call-a-model-through-the-workspace-ai-settings)
 - `get_state()` - Get the script's state
 - `set_state(value)` - Set the script's state
 
@@ -119,6 +120,37 @@ Keep addressing objects with the storage's own bucket, exposed as `s3_bucket` on
 
 The proxy only serves objects in that bucket: presigned URLs, other buckets and bucket-level APIs such as `list_buckets` need raw credentials.
 The helpers return raw credentials when you pass a resource path (e.g. `wmill.boto3_connection_settings("u/admin/my_s3")`), use a personal token instead of a job token, use Azure Blob or Google Cloud Storage, or run on a server without the proxy support.
+
+## Call a model through the workspace AI settings
+
+`get_ai_settings_connection(provider)` returns the keyword arguments for the `openai` or `anthropic` client, so a script calls the models enabled in the [workspace AI settings](../../core_concepts/22_ai_generation/index.mdx#workspace-models-in-scripts):
+
+```python
+import wmill
+from openai import OpenAI
+
+def main():
+    openai = OpenAI(**wmill.get_ai_settings_connection("openai"))
+    res = openai.chat.completions.create(
+        model="gpt-6.1-sol", messages=[{"role": "user", "content": "Hello"}]
+    )
+    return res.choices[0].message.content
+```
+
+The client to build depends on the provider:
+
+```python
+import wmill
+
+# OpenAI SDK
+from openai import OpenAI
+OpenAI(**wmill.get_ai_settings_connection("openai"))  # also "mistral", "deepseek", "groq"...
+
+# Anthropic SDK
+from anthropic import Anthropic
+Anthropic(**wmill.get_ai_settings_connection("anthropic"))
+Anthropic(**wmill.get_ai_settings_connection("azure_foundry", library="anthropic"))  # Claude on Azure AI Foundry
+```
 
 ## Notes
 

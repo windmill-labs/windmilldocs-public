@@ -30,9 +30,13 @@ TypeSafe and Cloudflare resources serve [AI decision](../../flows/27_ai_decision
 
 Agent steps keep working even in a workspace that [hides the AI assistant](../22_ai_generation/index.mdx#hiding-the-ai-assistant-in-a-workspace).
 
-### Resource configuration
+### Workspace models or AI resource
 
-Select or create an AI resource that contains your API credentials and endpoint configuration. [Resources](../3_resources_and_types/index.mdx) allow you to securely store and reuse AI provider credentials across multiple flows.
+With "Workspace" in the provider picker, the step runs on a model enabled in the [Windmill AI settings](../22_ai_generation/index.mdx#models).
+In the flow definition, the provider's `resource` is `$ai_settings`.
+Admins can [turn this off](../22_ai_generation/index.mdx#workspace-models-in-flows-agents-and-scripts).
+
+With "AI resource", select or create an AI resource that contains your API credentials and endpoint configuration. [Resources](../3_resources_and_types/index.mdx) allow you to securely store and reuse AI provider credentials across multiple flows.
 
 For Anthropic, the picker also lists `anthropic_federated` resources, which authenticate through [Workload Identity Federation](../22_ai_generation/index.mdx#anthropic-with-workload-identity-federation) with no stored API key ([Enterprise Edition](/pricing) only).
 For Claude or Gemini on Vertex AI, it lists `vertex_ai_federated` resources, which do the same through [Google Cloud Workload Identity Federation](../22_ai_generation/index.mdx#vertex-ai-with-workload-identity-federation), and picking one sets the provider from the resource's `base_url`.
@@ -138,7 +142,8 @@ To limit which of the server's tools the agent gets, use the tool filtering sett
 Windmill refuses MCP server URLs on localhost, a private network or a cloud metadata address.
 To reach an internal MCP server on a self-hosted instance, set the `ALLOW_PRIVATE_MCP_SERVER_URLS` [environment variable](../47_environment_variables/index.mdx) on servers and workers to `true`, or to a comma-separated list of hosts, `host:port`, IPs or CIDR ranges, read like [`ALLOW_PRIVATE_AI_BASE_URLS`](../22_ai_generation/index.mdx#private-ai-endpoints).
 
-To limit what a prompt-injected agent can do through its tools, [restrict the job token](../59_user_tokens/index.mdx#restricted-job-tokens) of the AI agent step, with a `resources:read` scope for its provider resource.
+To limit what a prompt-injected agent can do through its tools, [restrict the job token](../59_user_tokens/index.mdx#restricted-job-tokens) of the AI agent step.
+Give it `resources:read` when the step runs on an AI resource, and `ai:write` when it runs on [workspace models](#workspace-models-or-ai-resource).
 
 ### Require approval
 
@@ -390,7 +395,8 @@ Create one from [`+ New`](../../getting_started/00_how_to_use_windmill/index.mdx
 A new agent starts with [managed memory](#memory-auto--manual) On; turn it off for an agent only reused in flows.
 
 Anyone who can read the agent, and whose [role](../16_roles_and_permissions/index.mdx#workspace-roles) may run, can run it, operators included.
-By default it runs as the caller, who also needs access to its provider resource and to whatever its tools use.
+By default it runs as the caller, who also needs access to whatever its tools use.
+When the agent runs on an AI resource, the caller needs access to it too.
 With "Run on behalf of" on in the agent's settings, runs from its page, the API and Slack use the permissions of whoever last saved it, as a [flow's](../16_roles_and_permissions/index.mdx#run-on-behalf-of) do.
 An admin or a member of `wm_deployers` can keep another user when deploying.
 Callers steer its tool calls, so turn it on only for an agent whose permissions you are willing to lend.

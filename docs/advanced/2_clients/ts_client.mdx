@@ -93,6 +93,51 @@ export async function main() {
 `testFlowAsync` returns the job id instead.
 See [Test a deployed flow from a script](../../flows/18_test_flows.mdx#test-a-deployed-flow-from-a-script) for an example and the rules that apply.
 
+## Call a model through the workspace AI settings
+
+`getAiSettingsConnection(provider)` returns the options for the `openai` or `@anthropic-ai/sdk` client, so a script calls the models enabled in the [workspace AI settings](../../core_concepts/22_ai_generation/index.mdx#workspace-models-in-scripts):
+
+```ts
+import * as wmill from 'windmill-client';
+import OpenAI from 'openai';
+
+export async function main() {
+	const openai = new OpenAI(wmill.getAiSettingsConnection('openai'));
+	const res = await openai.chat.completions.create({
+		model: 'gpt-6.1-sol',
+		messages: [{ role: 'user', content: 'Hello' }]
+	});
+	return res.choices[0].message.content;
+}
+```
+
+Each library has its own function, and the provider picks its OpenAI or Anthropic client:
+
+```ts
+import * as wmill from 'windmill-client';
+
+// OpenAI SDK
+import OpenAI from 'openai';
+new OpenAI(wmill.getAiSettingsConnection('openai')); // also 'mistral', 'deepseek', 'groq'...
+
+// Anthropic SDK
+import Anthropic from '@anthropic-ai/sdk';
+new Anthropic(wmill.getAiSettingsConnection('anthropic'));
+new Anthropic(wmill.getAiSettingsConnection('azure_foundry', 'anthropic')); // Claude on Azure AI Foundry
+
+// Vercel AI SDK
+import { createOpenAI } from '@ai-sdk/openai';
+import { createAnthropic } from '@ai-sdk/anthropic';
+createOpenAI(wmill.getVercelAiSettingsConnection('openai'));
+createAnthropic(wmill.getVercelAiSettingsConnection('anthropic'));
+
+// LangChain
+import { ChatOpenAI } from '@langchain/openai';
+import { ChatAnthropic } from '@langchain/anthropic';
+new ChatOpenAI({ model: 'gpt-6.1-sol', ...wmill.getLangchainAiSettingsConnection('openai') });
+new ChatAnthropic({ model: 'claude-sonnet-5-5', ...wmill.getLangchainAiSettingsConnection('anthropic') });
+```
+
 ## Cancel a job
 
 `cancelJob(jobId, reason?)` cancels a queued or running [job](../../core_concepts/20_jobs/index.mdx) and returns the message from the cancel endpoint. It is the TypeScript equivalent of the Python client's `cancel_job`.
