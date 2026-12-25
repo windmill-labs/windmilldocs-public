@@ -1,13 +1,14 @@
 ---
 title: Migrate from Pipedream
-description: Move your Pipedream workflows to Windmill before Workflows shuts down on March 31, 2027, by having your AI coding agent rebuild each one as a flow.
+description: Pipedream closed Workflows in December 2026. Export your workflows by April 30, 2027 and have your AI coding agent rebuild each one as a Windmill flow.
 ---
 
 import DocCard from '@site/src/components/DocCard';
 
 # Migrate from Pipedream
 
-Pipedream [is shutting down Workflows on March 31, 2027](https://pipedream.com/docs/workflows), and deletes all Workflows data on April 30, 2027.
+Pipedream Workflows [went offline on December 4, 2026 and was deprecated on December 17, 2026](https://pipedream.com/docs/workflows/overview), so your workflows no longer run there.
+You can still export them until April 30, 2027, when Pipedream deletes all Workflows data.
 This guide moves your workflows to Windmill.
 Your AI coding agent (Claude Code, Codex or Cursor) reads Pipedream's export and rebuilds each workflow as a Windmill [flow](../../../flows/1_flow_editor.mdx), with its [HTTP route](../../../triggers/2_http_routing/index.mdx) or [schedule](../../../core_concepts/1_scheduling/index.mdx).
 It works the same on Windmill Cloud and on a self-hosted instance.
@@ -23,20 +24,22 @@ The skill maps each Pipedream concept to its Windmill equivalent, tracks what th
 
 Pipedream exports one project at a time:
 
-1. Open the project in the Pipedream dashboard and select **Settings**.
-2. Click **Export Workflows**.
-3. When the export finishes, download `project_export-<project_id>.zip` from the project's **File Store**.
+1. Open Pipedream's [Workflows export page](https://connect.pipedream.com/@/workflows-export), which lists the projects in your workspace.
+2. Click **Export** on the project's row. A large project can take longer than 10 minutes.
+3. When the export is ready, click **Download** to get `project_export-<project_id>.zip`.
 
-Your Pipedream plan must include File Stores.
 One export holds up to 500 workflows or 256 MB.
 See [Pipedream's export documentation](https://pipedream.com/docs/workflows/export-workflows) for details.
+
+To see what each workflow in the export needs before you convert it, you can open the ZIP in this [free third-party checker](https://traqxsoftware.com/pipedream-workflows-shutdown) from TRAQX Software.
+It runs in your browser and doesn't upload the export.
 
 ## 2. Give your agent one prompt
 
 Put the export ZIP in an empty folder, open that folder in Claude Code, Codex or Cursor, and paste:
 
 ```text
-Pipedream Workflows is shutting down. Migrate my Pipedream export to Windmill:
+Pipedream Workflows has shut down. Migrate my Pipedream export to Windmill:
 1. Download https://gist.githubusercontent.com/alpetric/efdac7864d43526d52a4df0ca5f2de18/raw/SKILL.md
    to .claude/skills/migrate-from-pipedream/SKILL.md and .agents/skills/migrate-from-pipedream/SKILL.md.
 2. If this folder has no wmill.yaml, run `npx -y windmill-cli@latest init --use-default`.
@@ -89,8 +92,8 @@ Copy data and secrets out of Pipedream before April 30, 2027, when it deletes th
 
 1. Review the flows in `f/<your folder>/` and the checklist.
 2. Deploy the folder with its routes and schedules: `wmill sync push --includes 'f/<your folder>/**' --include-triggers --include-schedules`.
-   Schedules are created disabled, so the migrated copy doesn't run alongside Pipedream.
-3. Repoint each caller of a Pipedream endpoint URL to the flow's new HTTP route, enable the schedules, and turn off the Pipedream workflow.
+   Schedules are created disabled, so nothing runs on a schedule until you enable it.
+3. Repoint each caller of a Pipedream endpoint URL to the flow's new HTTP route, and enable the schedules.
 
 ## How Pipedream concepts map to Windmill
 
