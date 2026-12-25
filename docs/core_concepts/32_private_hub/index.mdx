@@ -169,3 +169,16 @@ You can modify the embeddings computation and the embeddings retrieval frequenci
 
 
 Both values are in seconds.
+
+### Keyword search without embeddings
+
+When your Windmill instance has no embeddings of its Hub's scripts, it matches the words you type against each script's integration, summary and description instead. The script pickers then show **Basic keyword search**. Results can be less relevant: a search for "notify the team" does not find a script named "Send message".
+
+This happens when:
+
+- The Windmill server cannot download the embedding model from `huggingface.co`, for instance in an air-gapped environment.
+- The environment variable `DISABLE_EMBEDDING` is set to `true` on the Windmill server.
+- The Private Hub serves no embeddings, because it could not load the model itself.
+- The server has just started, or its Hub url has just changed, and the embeddings are still loading.
+
+To get vector search, give both the Windmill server and the Private Hub access to `huggingface.co`, and check that `DISABLE_EMBEDDING` is not set.
