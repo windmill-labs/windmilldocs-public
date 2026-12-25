@@ -1,35 +1,37 @@
 ---
 title: Pipedream alternatives after the Workflows shutdown
-description: Pipedream Workflows shuts down on March 31, 2027. Which tools can replace it? n8n, Zapier, Make, Activepieces, Trigger.dev, Inngest, Kestra and Windmill.
+description: Pipedream closed Workflows in December 2026. Which tools can replace it? n8n, Zapier, Make, Activepieces, Trigger.dev, Inngest, Kestra and Windmill.
 ---
 
 import DocCard from '@site/src/components/DocCard';
 
 # Pipedream alternatives after the Workflows shutdown
 
-Pipedream Workflows stops running on March 31, 2027, so every workflow on it needs a new home.
+Pipedream Workflows went offline on December 4, 2026 and was deprecated on December 17, 2026, so every workflow on it needs a new home.
 The main alternatives are n8n, Zapier, Make, Activepieces, Trigger.dev, Inngest, Kestra and Windmill.
 They split into hosted no-code tools (Zapier, Make), visual builders you can also host yourself (n8n, Activepieces), code-first engines (Trigger.dev, Inngest, Windmill) and declarative orchestrators (Kestra).
 Which one fits depends mostly on whether your workflows are built from pre-built actions or from code steps, and whether you need to run them on your own infrastructure.
 
 This page describes each tool from its own documentation and pricing pages, with links, as checked on November 11, 2026.
+The section on Pipedream was checked again on December 25, 2026.
 Windmill publishes this page and is one of the options, so the facts about other tools are quoted from their sites rather than summarized from memory.
 If something here is out of date, write to [contact@windmill.dev](mailto:contact@windmill.dev).
 
-## What Pipedream is shutting down
+## What Pipedream has shut down
 
-Pipedream's notice, at [pipedream.com/docs/workflows](https://pipedream.com/docs/workflows), says:
+Pipedream's notice, at [pipedream.com/docs/workflows/overview](https://pipedream.com/docs/workflows/overview), says:
 
-> We want to let you know that Pipedream Workflows and String will shut down on March 31, 2027.
+> [...] we have made the difficult decision to deprecate Workflows effective December 17, 2026.
 
 The same notice gives the rest of the timeline:
 
-- Workflows is in maintenance mode: "Your existing workflows will keep running normally through March 31, 2027, but we're no longer accepting signups or subscriptions, and we won't be shipping new features for Workflows."
-- "All Workflows data will be permanently deleted by April 30, 2027, including the credentials and OAuth tokens for your connected accounts."
-- Subscriptions are cancelled on March 31, 2027 with a prorated refund.
+- Workflows went offline on December 4, 2026, after a security [incident](https://status.pipedream.com/incidents/b0z0nrj3gdk9).
+- The export tool "will be available until April 30, 2027".
+- "All Workflows data will be permanently deleted on April 30, 2027, including the credentials and OAuth tokens for your connected accounts."
+- Refunds for all Workflows subscriptions are being processed, and cover December 4, 2026 through the end of the billing period.
 - Pipedream Connect continues: "If you're using our Connect API, MCP Servers, or API Proxy, nothing changes for you."
 
-Pipedream provides an [export tool](https://pipedream.com/docs/workflows/export-workflows) that downloads "the structure of your workflows as JSON, one project at a time".
+Pipedream provides an [export tool](https://pipedream.com/docs/workflows/export-workflows) that downloads "the structure of every workflow in a project as JSON". It exports one project at a time.
 The export does not contain connected-account credentials, so whichever tool you move to, plan to reconnect each account.
 
 If you only use Pipedream Connect to embed integrations in your own product, nothing on this page applies to you.
@@ -180,7 +182,7 @@ Whatever you pick, run the Pipedream export early: it is one project at a time, 
 Windmill's migration guide covers the full procedure, including a concept-by-concept mapping and what the export leaves out.
 In short:
 
-1. Export each Pipedream project from its settings.
+1. Export each project from Pipedream's [Workflows export page](https://connect.pipedream.com/@/workflows-export).
 2. Give the guide's prompt to Claude Code, Codex or Cursor, which converts the export into Windmill flows on your machine, with no Windmill account needed.
 3. Connect a workspace, preview each flow, reconnect the accounts, and deploy with routes and schedules disabled until you switch over.
 
