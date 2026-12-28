@@ -72,3 +72,36 @@ export async function main() {
   return title;
 }
 ```
+
+### Connect to hosted Chromium (Bun)
+
+A Bun script can attach to an existing Chromium browser over the Chrome DevTools Protocol. The browser runs on the remote service, so the script can use a standard Bun worker with network access to the endpoint.
+
+Store the complete browser-level WebSocket URL in a [secret variable](../../core_concepts/2_variables_and_secrets/index.mdx), such as `f/browser/cdp_url`. Use the full URL supplied by the service, including any authentication in its path or query. For example, the [Cloudbrowser connection guide](https://cloudbrowser.tv/docs/connections) shows how to obtain such a URL. Give the script permission to read the variable and keep its value out of logs.
+
+```typescript
+import { chromium } from "playwright-core";
+import { getVariable } from "windmill-client";
+
+export async function main() {
+  const cdpUrl = await getVariable("f/browser/cdp_url");
+  const browser = await chromium.connectOverCDP(cdpUrl, { timeout: 15_000 }).catch(() => {
+    throw new Error("Could not connect to hosted Chromium. Check the secret and browser status.");
+  });
+
+  try {
+    const context = await browser.newContext();
+    try {
+      const page = await context.newPage();
+      await page.goto("https://example.com/", { timeout: 20_000 });
+      return await page.title();
+    } finally {
+      await context.close();
+    }
+  } finally {
+    await browser.close();
+  }
+}
+```
+
+This script creates its own context, reads the page title, and disconnects. Use the provider's lifecycle controls when you need to stop the hosted browser. The page URL must be reachable from the browser.
