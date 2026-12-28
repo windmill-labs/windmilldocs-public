@@ -296,6 +296,23 @@ Configure it on the Client IP page of the [instance settings](../18_instance_set
 
 The Client IP page also shows the address recorded for your own request and every peer that sent forwarding headers that were not believed. The server logs such a peer once an hour, with what to add.
 
+#### Rate limits on a reverse proxy
+
+Opening a page of the UI with an empty browser cache requests a few hundred small JavaScript and CSS files in about a second.
+A per-client rate limit sized for API calls (for example 100 requests per second) rejects some of them with a 429, and the page then shows `500 Internal Error` although Windmill returned no error.
+
+Leave the paths under `/_app/immutable/` out of the limit. They are static files, public, and cached by the browser until the next upgrade. With Traefik, give them their own router without the `rateLimit` middleware:
+
+```yaml
+- traefik.http.routers.windmill_assets.entrypoints=websecure
+- traefik.http.routers.windmill_assets.rule=Host(`windmill.yourdomain.com`) && PathPrefix(`/_app/immutable/`)
+- traefik.http.routers.windmill_assets.service=windmill_server
+- traefik.http.routers.windmill_assets.tls=true
+- traefik.http.routers.windmill_assets.tls.certresolver=letsencryptresolver
+```
+
+Traefik tries the longest rule first, so this router takes precedence over the one matching only the host.
+
 #### IP allowlist behind Cloudflare
 
 To keep the [IP allowlist](../18_instance_settings/index.mdx#ip-allowlist) or token allowed IPs behind Cloudflare, the servers must read the client from `CF-Connecting-IP`, and the origin must refuse anything that does not come through your zone. A firewall limited to Cloudflare's ranges is not enough: any Cloudflare customer can reach your origin from those ranges with a Worker and set `CF-Connecting-IP` to an allowed address.
