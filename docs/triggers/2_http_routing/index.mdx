@@ -253,7 +253,8 @@ See [User tokens](../../core_concepts/59_user_tokens/index.mdx#token-scopes) for
 
 Use **Signature Auth** to validate incoming HTTP requests using HMAC-style signatures.
 
-- Choose a preset (e.g., Stripe, GitHub) or configure a generic HMAC check.
+- Choose a preset (GitHub, Slack, Stripe, TikTok, Twitch, Zoom or Standard Webhooks) or configure a generic HMAC check.
+- The **Standard Webhooks (Svix)** preset covers providers that sign with the symmetric (HMAC, `v1`) signatures of [Standard Webhooks](https://www.standardwebhooks.com/), including those sending through Svix such as Resend. Paste the signing secret as the provider gives it, `whsec_` prefix included. Both `webhook-*` and `svix-*` headers are accepted. Asymmetric signatures (`whpk_` public keys) are not supported: use a custom script for those.
 - If your provider uses custom logic not covered by presets, you can write a **Custom Script** instead.
 
 ---
