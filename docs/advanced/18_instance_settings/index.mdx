@@ -522,6 +522,21 @@ Write a nuget.config file to set custom/private package sources and credentials.
 
 Superadmins can configure per-workspace overrides for package registry settings. This allows different workspaces to use different private registries (e.g. workspace A uses registry-a.example.com while workspace B uses registry-b.example.com). All registry settings except the Python version and uv index strategy can be overridden per workspace. Configure these under the "Workspace Registries" section.
 
+An override replaces the instance value for that setting; settings without an override keep the instance value. To add an extra Python index for one workspace while keeping the instance-level extra indexes, list them all in the override, separated by commas.
+
+In the [instance configuration file](../../core_concepts/57_infrastructure_as_code/index.mdx), overrides are keyed by workspace ID, and values can be [secret references](../../core_concepts/57_infrastructure_as_code/index.mdx#handling-secrets):
+
+```yaml
+global_settings:
+  pip_index_url: "https://pypi.example.com/simple"
+  workspace_registries:
+    my-workspace:
+      pip_extra_index_url:
+        secretKeyRef:
+          name: windmill-secrets
+          key: my-workspace-pip-extra-index-url
+```
+
 ### Docker registries
 
 Credentials used by `crane` when pulling private container images for [sandbox](../../core_concepts/68_ai_sandbox/index.mdx) snapshot builds. Provide a JSON array of `{registry, username, password}` objects, for example:

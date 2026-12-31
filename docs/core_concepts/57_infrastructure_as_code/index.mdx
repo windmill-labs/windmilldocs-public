@@ -382,7 +382,7 @@ The operator resolves these references at reconciliation time by calling the Kub
 
 Use `envRef` for portability across deployment targets. Use `secretKeyRef` for direct Kubernetes-native secret binding without intermediate environment variables.
 
-Supported fields for secret references: `license_key`, `hub_api_secret`, `scim_token`, `smtp_settings.smtp_password`, `oauths.<provider>.secret`, and `custom_instance_pg_databases.user_pwd`.
+Supported fields for secret references: `license_key`, `hub_api_secret`, `scim_token`, `smtp_settings.smtp_password`, `oauths.<provider>.secret`, `custom_instance_pg_databases.user_pwd`, the package registry settings (`pip_index_url`, `pip_extra_index_url`, `npm_config_registry`, `npmrc`, etc.), and any value under `workspace_registries`.
 
 ## Exporting current configuration
 
